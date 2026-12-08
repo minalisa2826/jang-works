@@ -252,6 +252,32 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-K9N9KX57"
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
+<script>
+document.addEventListener('click', function (event) {
+  var target = event.target instanceof Element ? event.target : event.target.parentElement;
+  if (!target) return;
+  var link = target.closest('a');
+  var summary = target.closest('#curriculum details.curacc > summary');
+  var name, params = {send_to: 'G-K1N6QEKPJF'};
+  if (link) {
+    var href = link.getAttribute('href') || '';
+    if (href === 'https://naver.me/5WUApXGS') name = 'education_inquiry_click';
+    else if (href.startsWith('tel:')) { name = 'contact_click'; params.contact_type = 'phone'; }
+    else if (href.startsWith('mailto:')) { name = 'contact_click'; params.contact_type = 'email'; }
+    else if (href === 'https://pf.kakao.com/_GuCxfX') { name = 'channel_click'; params.channel = 'kakao'; }
+    else if (href === 'https://blog.naver.com/jangworks') { name = 'channel_click'; params.channel = 'blog'; }
+    else if (href === '#curriculum') name = 'curriculum_view_click';
+  }
+  if (!name && summary && !summary.parentElement.open) {
+    name = 'curriculum_expand';
+    params.course = summary.querySelector('.ctt').textContent.trim();
+  }
+  if (name) {
+    window.dataLayer = window.dataLayer || [];
+    (function () { window.dataLayer.push(arguments); })('event', name, params);
+  }
+});
+</script>
 <nav><div class="nav"><div class="logo">장민아<b>.AI</b><span class="nav-tag desk-only">조직이 AI를 실제 업무에 쓰게 만드는 교육</span></div><a href="https://naver.me/5WUApXGS" target="_blank" class="cta">교육 의뢰</a></div></nav>
 
 <header class="hero"><div class="wrap reveal in">
