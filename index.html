@@ -258,6 +258,7 @@ document.addEventListener('click', function (event) {
   if (!target) return;
   var link = target.closest('a');
   var summary = target.closest('#curriculum details.curacc > summary');
+  var portfolio = target.closest('.exgallery .exfig');
   var name, params = {send_to: 'G-K1N6QEKPJF'};
   if (link) {
     var href = link.getAttribute('href') || '';
@@ -271,6 +272,10 @@ document.addEventListener('click', function (event) {
   if (!name && summary && !summary.parentElement.open) {
     name = 'curriculum_expand';
     params.course = summary.querySelector('.ctt').textContent.trim();
+  }
+  if (!name && portfolio) {
+    name = 'portfolio_click';
+    params.portfolio_item = portfolio.querySelector('figcaption').firstChild.textContent.trim();
   }
   if (name) {
     window.dataLayer = window.dataLayer || [];
