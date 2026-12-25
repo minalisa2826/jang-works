@@ -137,7 +137,7 @@ footer{display:flex;align-items:center;gap:24px;padding-block:44px;font-size:16p
 .ask-form section{display:grid;gap:9px}.ask-form h3{font-size:16px;letter-spacing:0}.ask-form pre{margin:0;padding:14px 16px;border-radius:4px;background:var(--mist);font:600 17px/1.75 Pretendard,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}.ask-form p{font-size:16px;line-height:1.55;color:#44546f}.ask-form .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* 휴대폰: 더 보기를 누르면 강의 이력 전체가 세로로 펼쳐진다 */
 .all,.less{display:none}
-@media(max-width:599px){.field details p{display:none}.all{display:block;margin-top:10px;border-top:2px solid var(--navy)}.all div{padding:15px 0;border-bottom:1px solid #d5dbe5}.all dt{font-size:18px;font-weight:800;line-height:1.4;letter-spacing:-.02em}.all dd{margin-top:3px;font-size:15px;line-height:1.5;color:#44546f}[open]>summary span{display:none}[open]>summary .less{display:inline}}
+@media(max-width:599px){.all{display:block;margin-top:10px;border-top:2px solid var(--navy)}.all div{padding:15px 0;border-bottom:1px solid #d5dbe5}.all dt{font-size:18px;font-weight:800;line-height:1.4;letter-spacing:-.02em}.all dd{margin-top:3px;font-size:15px;line-height:1.5;color:#44546f}[open]>summary span{display:none}[open]>summary .less{display:inline}}
 /* 첫 화면 문구: 앞줄은 작게, 뒷줄은 크게 */
 .hero h1{white-space:nowrap}.hero h1 span{display:inline-block;margin-bottom:.3em;font-size:.6em;font-weight:700;letter-spacing:-.025em}.who p{white-space:nowrap}
 @media(max-width:599px){.hero h1{font-size:min(8vw,40px);bottom:76px}.hero h1 span{font-size:.62em}.who p{font-size:clamp(12px,3.3vw,15px);line-height:1.4}.who b{display:block;margin:0;font-size:16px}}
@@ -175,7 +175,9 @@ footer{display:flex;align-items:center;gap:24px;padding-block:44px;font-size:16p
 .hoop{position:relative;height:1.5em;margin:0;font-size:clamp(27px,3.7vw,68px);font-weight:800;letter-spacing:-.035em;line-height:1.5;transform-style:preserve-3d;transform:translateZ(calc(var(--R)*-1))}.hoop:nth-child(2){color:#7fd0ea}
 .hoop li{position:absolute;left:50%;top:0;white-space:nowrap;backface-visibility:hidden;transform:translateX(-50%) rotateY(calc(var(--i)*360deg/var(--n))) translateZ(var(--R))}
 @media(prefers-reduced-motion:no-preference){.hoop{animation:cHoop var(--t) linear infinite paused}.hoop:nth-child(2){animation-direction:reverse}.live .hoop{animation-play-state:running}}@keyframes cHoop{from{transform:translateZ(calc(var(--R)*-1)) rotateY(0)}to{transform:translateZ(calc(var(--R)*-1)) rotateY(-360deg)}}
-@media(max-width:599px){.career{grid-template-columns:minmax(0,1fr);gap:36px;padding-bottom:52px}.story.cols{gap:20px;padding-bottom:34px}.stg{margin-inline:calc(var(--x)*-1);aspect-ratio:1.12}.cyl{top:4cqw;bottom:4cqw}.cp{gap:12px;padding:8px 16px 16px;align-items:flex-start;min-height:92px}.yr{font-size:20px;line-height:1.3;width:min-content}.cp p{margin-top:2px}.tabs{justify-content:space-between;gap:0 8px}.yr.ko{font-size:20px}.hoops{--R:560px;perspective:1100px}.hoop{font-size:26px}}
+@media(max-width:599px){.career{grid-template-columns:minmax(0,1fr);gap:36px;padding-bottom:52px}.story.cols{gap:20px;padding-bottom:34px}.stg{margin-inline:calc(var(--x)*-1);aspect-ratio:1.12}.cyl{top:4cqw;bottom:4cqw}.cp{gap:12px;padding:8px 16px 16px;align-items:flex-start;min-height:92px}.yr{font-size:20px;line-height:1.3;width:min-content}.cp p{margin-top:2px}.tabs{justify-content:space-between;gap:0 8px}.yr.ko{font-size:20px}.hoops{gap:4px;perspective:1100px;-webkit-mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000);mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000)}
+/* 휴대폰: 이름 길이에 맞춰 같은 간격으로 붙인다(--r, --a는 index.html에서 잰다) */
+.hoop{--R:var(--r,280px);font-size:25px;animation-duration:44s}.hoop:nth-child(2){animation-duration:50s}.hoop li{transform:translateX(-50%) rotateY(var(--a,calc(var(--i)*360deg/var(--n)))) translateZ(var(--R))}}
 /* 운영실: 대표가 자료를 건네고 고칠 곳을 표시한다 */
 .hands{display:none}.act .hands{display:inline}.act .arms-x{display:none}.act:not(.walk):not(.carry) .arm-r{transform:rotate(-46deg)}.ag.me.out .fig{width:var(--w)}
 .sheet{z-index:210;width:3.1cqw}.sheet svg{display:block;width:100%;height:auto;overflow:visible}.sheet.mine svg>path:first-child{fill:#ffe08a}.pen path{stroke-dasharray:1;stroke-dashoffset:1}.marked .pen path{stroke-dashoffset:0;transition:stroke-dashoffset .55s}.marked .pen path+path{transition-delay:.55s}
@@ -201,21 +203,27 @@ footer{display:flex;align-items:center;gap:24px;padding-block:44px;font-size:16p
 /* 운영실: 가로 폭을 줄여 가운데에 */
 .office{padding-block:clamp(48px,6vw,120px)}.office .wrap{width:min(100%,max(76vw,900px));margin-inline:auto}.office h2{font-size:clamp(28px,3.9vw,76px)}
 /* 교육 도구: 가운데 맞춘 카드 세 장 */
-.tools{padding-bottom:clamp(64px,7vw,140px)}.tools>h2{padding-block:clamp(56px,6.4vw,130px) clamp(28px,3.2vw,60px);text-align:center;font-size:clamp(28px,4.2vw,84px)}
+.tools{padding-bottom:clamp(64px,7vw,140px)}.tools>h2{padding-block:clamp(56px,6.4vw,130px) clamp(28px,3.2vw,60px);text-align:center;font-size:clamp(24px,3.6vw,72px)}
 .rooms{width:min(100% - 2*var(--x),max(74vw,880px));margin-inline:auto;gap:clamp(14px,1.9vw,36px)}
 .rooms a{--p:clamp(16px,1.9vw,36px);min-height:0;padding:clamp(20px,2.3vw,44px) var(--p) var(--p);border-radius:clamp(14px,1.4vw,26px);text-align:center;transition:transform .35s var(--e),box-shadow .35s var(--e)}
 .jarvis{margin-block:auto}.rooms h3{font-size:clamp(22px,2.3vw,44px)}.rooms p{margin-top:6px}.rooms a:hover h3{text-decoration:none}.rooms .talk p,.rooms .gauge{text-align:left}
 .agora{--on:#4a27b0;--glow:#4a27b03d}.pm{--on:#1f5a38;--glow:#1f5a3838}.game{--on:var(--navy);--glow:#00194133}
 .rooms a:hover,.rooms a:focus-visible{transform:translateY(-10px);box-shadow:0 26px 44px -14px var(--glow)}.rooms a:active{transform:translateY(-3px)}
 .enter{display:grid;place-items:center;min-height:clamp(46px,3.8vw,64px);margin-top:clamp(16px,1.7vw,32px);padding:8px;border-radius:clamp(8px,.8vw,14px);background:#fff;color:var(--on);font-size:clamp(14px,1.15vw,20px);font-weight:800;letter-spacing:-.02em;transition:background .25s,color .25s}.rooms a:hover .enter,.rooms a:focus-visible .enter{background:var(--on);color:#fff}}
-@media(max-width:599px){.dupw,.enter{display:none!important}}
+@media(max-width:599px){.dupw{display:none!important}
+/* 휴대폰 수업 도구: 옆으로 넘기는 카드. 다음 카드가 살짝 보이게 둔다 */
+.rooms{display:flex;gap:14px;padding:4px var(--x) 30px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--x);scrollbar-width:none}.rooms::-webkit-scrollbar{display:none}
+.rooms a{--p:18px;flex:0 0 min(80vw,400px);min-height:0;padding:26px var(--p) var(--p);border-radius:20px;text-align:center;scroll-snap-align:start;box-shadow:0 14px 26px -14px var(--glow);transition:transform .2s var(--e)}.rooms a:active{transform:scale(.98)}
+.rooms h3{font-size:28px}.rooms p{margin-top:6px;font-size:15px;line-height:1.45;text-wrap:balance}.rooms .pm>p{margin-bottom:14px}.jarvis{margin-block:auto}.rooms .talk p,.rooms .gauge{text-align:left}
+.agora{--on:#4a27b0;--glow:#4a27b059}.pm{--on:#1f5a38;--glow:#1f5a3852}.game{--on:var(--navy);--glow:#0019414d}
+.enter{display:grid;place-items:center;min-height:52px;margin-top:18px;padding:8px;border-radius:12px;background:var(--on);color:#fff;font-size:17px;font-weight:800;letter-spacing:-.02em}}
 @media(min-width:600px) and (prefers-reduced-motion:reduce){.dupw.row{display:none!important}.frames{width:auto;overflow-x:auto;touch-action:auto;cursor:auto}.rooms a{transition:none}}
 /* 휴대폰 첫 화면: 내리는 동안 남색 칸은 아래에 머물고 인물이 올라오며 상체가 드러난다. 얼굴이 화면 위로 나가기 전에 멈춘다 */
 .foot{display:contents}
 @media(max-width:599px){.hero{--rise:max(0px,min(171vw - 65svh + 170px,34svh));display:flex;flex-direction:column;justify-content:flex-end;height:calc(100svh + var(--rise));overflow:clip}
 .foot{display:block;position:sticky;bottom:0;z-index:2;flex:none;height:172px;background:var(--navy)}}
-/* 연구 과정을 한 번 끝까지 본 뒤에는 한 화면 높이로 접는다 */
-@media(prefers-reduced-motion:no-preference){.once .method{height:auto}.once .stage3d{position:relative;top:0}}
+/* 연구 과정: 저절로 재생하므로 한 화면 높이만 쓴다. 움직임 줄이기를 켠 기기에서만 길게 두고 스크롤로 넘긴다 */
+@media(prefers-reduced-motion:no-preference){.method{height:auto}.stage3d{position:relative;top:0}}
 [tabindex="-1"]:focus{outline:none}
 /* 거쳐온 현장: 소속은 직함 위에 작게 */
 .cp h4 small{display:block;margin-bottom:.25em;font-size:.68em;font-weight:700;letter-spacing:-.02em}
@@ -223,6 +231,11 @@ footer{display:flex;align-items:center;gap:24px;padding-block:44px;font-size:16p
 .sig{font-size:clamp(15px,1.35vw,22px);font-weight:700;letter-spacing:-.015em;white-space:nowrap}.sig b{font-weight:inherit}.sig i{font-style:normal}
 @media(max-width:599px){.sig{font-size:clamp(11px,3.6vw,17px);line-height:1.45}.sig i{display:none}.sig b,.sig span{display:block}.sig b{font-size:1.3em;font-weight:800}footer{gap:14px}footer .ways{flex-direction:column;align-items:flex-end;gap:0}}
 @media(max-width:340px){.sig{white-space:normal}}
+/* 강의한 곳 더 보기(PC·태블릿): 위 아홉 곳과 같은 모양으로 나머지를 이어서 펼치고, 단추는 목록 아래로 내린다 */
+@media(min-width:600px){.field{--gy:clamp(16px,3.2svh,44px)}.all{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gy) clamp(18px,2.2vw,44px)}.all div:nth-child(-n+9){display:none}
+.all dt{font-size:clamp(15px,1.42vw,25px);font-weight:800;letter-spacing:-.025em;line-height:1.35}.all dd{margin-top:6px;font-size:clamp(13px,1.02vw,18px);letter-spacing:-.01em;line-height:1.5;color:#44546f}
+.field [open]>summary span{display:none}.field [open]>summary .less{display:inline}.field details[open]{display:flex;flex-direction:column;align-items:stretch;margin-top:var(--gy)}.field [open]>summary{order:2;align-self:flex-start;margin-top:clamp(18px,3.2svh,40px)}}
+@media(min-width:600px) and (max-width:1000px){.all{grid-template-columns:1fr 1fr}.all div:nth-child(9){display:block}.ref:has(+details[open])>div:nth-child(9){display:none}}
 /* 자주 묻는 질문 */
 .faq .wrap{padding-block:clamp(56px,7vw,130px)}.faq .qs{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,96px);align-items:start;margin-top:clamp(28px,3.4vw,64px)}@media(min-width:900px){.faq .wrap{padding-block:clamp(56px,5.4vw,104px)}.faq h2 br{display:none}.faq h2{font-size:clamp(34px,3.9vw,76px)}.faq .qs{margin-top:clamp(28px,2.8vw,54px)}.faq summary{padding-block:clamp(15px,1.25vw,24px)!important}}.faq h3{margin:0 0 .7em;font-size:clamp(15px,1.15vw,20px);font-weight:700;letter-spacing:-.02em;color:#33435f}@media(max-width:899px){.faq .qs{grid-template-columns:1fr;gap:44px}}.faq details{margin:0!important;border-bottom:1px solid #c9d1de}.faq h3+details{border-top:2px solid var(--navy)}
 .faq summary{display:flex;width:auto;border:0;text-decoration:none;align-items:center;justify-content:space-between;gap:20px;padding:clamp(17px,1.5vw,28px) 0;cursor:pointer;list-style:none;font-size:clamp(17px,1.32vw,24px);font-weight:700;line-height:1.4;letter-spacing:-.025em}.faq summary::-webkit-details-marker{display:none}
