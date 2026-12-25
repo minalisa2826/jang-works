@@ -24,6 +24,7 @@ if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){window.dataLayer=windo
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <link rel="stylesheet" href="style.css">
+<script>try{if(sessionStorage.once)document.documentElement.classList.add('once')}catch{}</script>
 </head>
 <body>
 <a class="skip" href="#method">본문으로 건너뛰기</a>
@@ -171,21 +172,34 @@ const w=$('world');w.innerHTML=`<i class="ln" style="left:-160px;top:-500px;widt
 +`<div class="scr" data-s="5" style="left:-300px;top:0"><b>AI를 활용한<br>공문서 작성</b></div>`;
 const parts=[...w.querySelectorAll('[data-s]')].filter(e=>e.dataset.s<9).map(e=>[e,+e.dataset.s,+e.dataset.o||0]),lines=[...w.querySelectorAll('.ln')],caps=[...$('cap').children],sec=$('method'),stg=sec.firstElementChild;
 const cl=x=>Math.min(1,Math.max(0,x)),es=x=>x*x*(3-2*x),eo=x=>1-(1-x)**3;
-let p=0,q=0,run=false,last=-1,at=0,seen=-1;
+let p=0,q=0,g=1,run=false,last=-1,at=0,seen=-1;
 const set=(e,v)=>{v=+v.toFixed(3);if(e._k!==v){e._k=v;e.style.setProperty('--k',v)}};
 /* 휴대폰·태블릿: 같은 모양을 평면 계산으로 한 장에 그린다. 입체 층이 많으면 스크롤 때 깜빡인다 */
 const flat=matchMedia('(max-width:1000px),(pointer:coarse)');flat.addEventListener('change',()=>draw());
 const goal=()=>{const r=sec.getBoundingClientRect();return cl(-r.top/(r.height-innerHeight))*5.25};
 function draw(){const W=innerWidth,H=stg.clientHeight,tall=W<600,u=tall?Math.min(W/760,H/1150):Math.min(W/1500,H/860);
  const all=tall?.40:.4,one=tall?.80:.98,A=[[30,-30,all],[-480,-480,one],[450,-480,one*.94],[480,470,one*.94],[-480,480,one],[30,-30,tall?.42:.41]];
- const i=Math.min(4,p|0),f=es(cl((p-i-.22)/.56)),m=A[i].map((v,n)=>v+(A[i+1][n]-v)*f),dip=1-.22*Math.sin(Math.PI*f)*(i>0&&i<4);
+ const i=Math.min(4,p|0),f=es(cl((p-i-.22)/.56)),m=A[i].map((v,n)=>v+(A[i+1][n]-v)*f).map((v,n)=>A[0][n]+(v-A[0][n])*g),dip=1-.22*Math.sin(Math.PI*f)*(i>0&&i<4);
  w.style.transform=`translate(${tall?W*.5:W*.68}px,${tall?H*.36:H*.55}px) scale(${m[2]*u*dip}) ${flat.matches?'scaleY(.559193)':'rotateX(56deg)'} rotateZ(-38deg) translate(${-m[0]}px,${-m[1]}px)`;
- for(const [e,s,o] of parts)set(e,Math.max(.001,eo(cl((p-s+.62-o*.5)/.5))));
- lines.forEach((e,n)=>set(e,cl((p-n-1.3)/.5)));
- const n=Math.min(5,Math.round(p));if(n!==last){caps.forEach((c,j)=>{c.classList.toggle('now',j===n);c.inert=j!==n});last=n}}
+ for(const [e,s,o] of parts)set(e,Math.max(.001,g*eo(cl((p-s+.62-o*.5)/.5))));
+ lines.forEach((e,n)=>set(e,g*cl((p-n-1.3)/.5)));
+ const n=g<1?0:Math.min(5,Math.round(p));if(n!==last){caps.forEach((c,j)=>{c.classList.toggle('now',j===n);c.inert=j!==n});last=n}}
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
-function tick(t){const dt=Math.min(250,t-at||16);at=t;q=goal();p+=(q-p)*(calm.matches?1:1-Math.exp(-dt/130));if(Math.abs(q-p)<.0008)p=q;if(p!==seen){draw();seen=p}if(run)requestAnimationFrame(tick)}
-new IntersectionObserver(([e])=>{const was=run;run=e.isIntersecting;if(run&&!was){at=0;requestAnimationFrame(tick)}},{rootMargin:'200px'}).observe(sec);
+/* 처음 내려갈 때만 스크롤을 따라간다. 끝까지 보고 나면 한 화면으로 접고 저절로 되풀이한다 */
+const root=document.documentElement,STAY=2900,MOVE=1500,BACK=900,ONE=STAY+MOVE,END=5*ONE+STAY+700;
+let T=0,ended=false,touch=false,idle=0;
+const auto=()=>!calm.matches&&root.classList.contains('once');
+const play=dt=>{const r=stg.getBoundingClientRect();if(Math.min(r.bottom,innerHeight)-Math.max(r.top,0)>r.height*.45)T+=dt;if(T>=END+BACK)T=0;
+ const n=Math.min(5,T/ONE|0);g=T>END?1-es((T-END)/BACK):1;p=n<5?n+cl((T-n*ONE-STAY)/MOVE):5};
+const fold=()=>{if(!ended||touch||auto()||calm.matches)return;const y=stg.getBoundingClientRect(),on=y.bottom>0&&y.top<innerHeight;
+ root.style.overflowAnchor='none';root.classList.add('once');try{sessionStorage.once=1}catch{}
+ scrollBy({top:stg.getBoundingClientRect().top-y.top,behavior:'instant'});T=on?5*ONE:0;requestAnimationFrame(()=>requestAnimationFrame(()=>root.style.overflowAnchor=''))};
+const rest=()=>{clearTimeout(idle);if(!auto()){if(goal()>=5)ended=true;if(ended)idle=setTimeout(fold,160)}};
+addEventListener('scroll',rest,{passive:true});addEventListener('touchstart',()=>{touch=true;clearTimeout(idle)},{passive:true});
+for(const k of ['touchend','touchcancel'])addEventListener(k,e=>{touch=e.touches.length>0;rest()},{passive:true});
+function tick(t){const dt=Math.min(250,t-at||16);at=t;if(auto())play(dt);else{g=1;q=goal();p+=(q-p)*(calm.matches?1:1-Math.exp(-dt/130));if(Math.abs(q-p)<.0008)p=q}
+ if(p+g!==seen){draw();seen=p+g}if(run)requestAnimationFrame(tick)}
+new IntersectionObserver(([e])=>{const was=run;run=e.isIntersecting;if(run&&!was){at=T=0;requestAnimationFrame(tick)}},{rootMargin:'200px'}).observe(sec);rest();
 addEventListener('resize',draw);draw();
 /* 첫 화면: 손끝을 따라 생기는 깊이 */
 if(matchMedia('(hover:hover)').matches&&!calm.matches)hero.addEventListener('pointermove',e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;hero.style.setProperty('--mx',x.toFixed(3));hero.style.setProperty('--my',y.toFixed(3))})}

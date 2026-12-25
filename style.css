@@ -214,3 +214,5 @@ footer{display:flex;align-items:center;gap:24px;padding-block:44px;font-size:16p
 .foot{display:contents}
 @media(max-width:599px){.hero{--rise:max(0px,min(171vw - 65svh + 170px,34svh));display:flex;flex-direction:column;justify-content:flex-end;height:calc(100svh + var(--rise));overflow:clip}
 .foot{display:block;position:sticky;bottom:0;z-index:2;flex:none;height:172px;background:var(--navy)}}
+/* 연구 과정을 한 번 끝까지 본 뒤에는 한 화면 높이로 접는다 */
+@media(prefers-reduced-motion:no-preference){.once .method{height:auto}.once .stage3d{position:relative;top:0}}
