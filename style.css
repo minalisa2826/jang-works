@@ -84,7 +84,6 @@ footer{display:flex;align-items:center;gap:24px;padding-block:44px;font-size:16p
  .stage3d{--sh:100svh}
  .hero{height:100svh;--v:1svh}.word{width:auto!important;left:4vw!important;right:4vw!important;gap:1.2vw}#l{top:2.5svh;height:16svh}#r{top:20svh;height:16svh}
  .mina{top:calc(35svh - 12vw);height:auto;width:122vw;margin-left:-57vw}.ol .mina,.or .mina{transform:none}
- .hero::after{content:"";position:absolute;inset:auto 0 0;height:172px;background:var(--navy);z-index:1}
  .hero h1{left:4vw;bottom:80px;font-size:clamp(24px,7vw,40px);z-index:2}.who{left:4vw;right:4vw;bottom:16px;z-index:2;justify-content:space-between;align-items:center;text-align:left}.who p,.who b{font-size:15px}.who b{display:inline;margin-right:.5em}.who .btn{min-height:44px;padding:8px 16px}
  .on button{flex-basis:40px;margin:10px 0 10px 10px!important;height:calc(100% - 20px)}.on .p{padding:10px 12px!important}.on .g{display:none}.p b{font-size:19px}.p a{font-size:14px}.p span{min-width:0}
  .cap>div{top:auto;bottom:5svh;width:auto;right:var(--x);transform:translateY(26px)}.cap>.now{transform:none}.cap h2,.cap h3{font-size:clamp(34px,9.4vw,72px)}.cap p{margin-top:14px;font-size:17px}.cap{background:linear-gradient(0deg,#e9e0d8 26%,#e9e0d800 38%)}.stage3d{background:radial-gradient(ellipse 90% 46% at 50% 36%,#f6f1ec,#e9e0d8 80%)}
@@ -211,3 +210,7 @@ footer{display:flex;align-items:center;gap:24px;padding-block:44px;font-size:16p
 .enter{display:grid;place-items:center;min-height:clamp(46px,3.8vw,64px);margin-top:clamp(16px,1.7vw,32px);padding:8px;border-radius:clamp(8px,.8vw,14px);background:#fff;color:var(--on);font-size:clamp(14px,1.15vw,20px);font-weight:800;letter-spacing:-.02em;transition:background .25s,color .25s}.rooms a:hover .enter,.rooms a:focus-visible .enter{background:var(--on);color:#fff}}
 @media(max-width:599px){.dupw,.enter{display:none!important}}
 @media(min-width:600px) and (prefers-reduced-motion:reduce){.dupw.row{display:none!important}.frames{width:auto;overflow-x:auto;touch-action:auto;cursor:auto}.rooms a{transition:none}}
+/* 휴대폰 첫 화면: 내리는 동안 남색 칸은 아래에 머물고 인물이 올라오며 상체가 드러난다. 얼굴이 화면 위로 나가기 전에 멈춘다 */
+.foot{display:contents}
+@media(max-width:599px){.hero{--rise:max(0px,min(171vw - 65svh + 170px,34svh));display:flex;flex-direction:column;justify-content:flex-end;height:calc(100svh + var(--rise));overflow:clip}
+.foot{display:block;position:sticky;bottom:0;z-index:2;flex:none;height:172px;background:var(--navy)}}
