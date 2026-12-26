@@ -81,12 +81,12 @@ details{margin-top:28px}summary{display:inline-block;cursor:pointer;font-weight:
 .contact{background:#6d5444;color:#fff;padding-block:clamp(80px,11vw,200px)}.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(20px,2.2vw,40px)}.cta .btn{min-height:clamp(46px,4.2vw,64px);padding:10px clamp(16px,2vw,32px);font-size:clamp(14px,1.25vw,20px)}.btn.ghost{background:none;box-shadow:inset 0 0 0 2px #fff}.btn.ghost:hover{background:#fff;color:var(--navy)}
 footer{display:flex;align-items:center;gap:24px;padding-block:44px;font-size:16px}.ways{margin-left:auto;display:flex;gap:26px;font-weight:700}.ways a{padding:8px 0;text-underline-offset:6px}
 @media(max-width:599px){
- .stage3d{--sh:100svh}
+ .stage3d{--sh:min(100svh,136vw)}
  .hero{height:100svh;--v:1svh}.word{width:auto!important;left:4vw!important;right:4vw!important;gap:1.2vw}#l{top:2.5svh;height:16svh}#r{top:20svh;height:16svh}
  .mina{top:calc(35svh - 12vw);height:auto;width:122vw;margin-left:-57vw}.ol .mina,.or .mina{transform:none}
  .hero h1{left:4vw;bottom:80px;font-size:clamp(24px,7vw,40px);z-index:2}.who{left:4vw;right:4vw;bottom:16px;z-index:2;justify-content:space-between;align-items:center;text-align:left}.who p,.who b{font-size:15px}.who b{display:inline;margin-right:.5em}.who .btn{min-height:44px;padding:8px 16px}
  .on button{flex-basis:40px;margin:10px 0 10px 10px!important;height:calc(100% - 20px)}.on .p{padding:10px 12px!important}.on .g{display:none}.p b{font-size:19px}.p a{font-size:14px}.p span{min-width:0}
- .cap>div{top:auto;bottom:5svh;width:auto;right:var(--x);transform:translateY(26px)}.cap>.now{transform:none}.cap h2,.cap h3{font-size:clamp(34px,9.4vw,72px)}.cap p{margin-top:14px;font-size:17px}.cap{background:linear-gradient(0deg,#e9e0d8 26%,#e9e0d800 38%)}.stage3d{background:radial-gradient(ellipse 90% 46% at 50% 36%,#f6f1ec,#e9e0d8 80%)}
+ .cap>div{top:32px;width:auto;right:var(--x);transform:translateY(18px)}.cap>.now{transform:none}.cap h2,.cap h3{font-size:clamp(29px,8.4vw,52px)}.cap p{margin-top:10px;font-size:16px;line-height:1.55;max-width:none}.cap small{margin-top:6px;font-size:13px}.cap{background:linear-gradient(180deg,#e9e0d8 32%,#e9e0d800 44%)}.stage3d{background:radial-gradient(ellipse 90% 46% at 50% 72%,#f6f1ec,#e9e0d8 80%)}
  .nav div{display:none}.nav{justify-content:space-between}main h2,.field h2{font-size:clamp(34px,10vw,56px)}.line,.ref dt{font-size:17px}.ref dd{font-size:15px}
  .cols,.field .cols,.rooms{grid-template-columns:1fr}.floor{aspect-ratio:3/2;margin-inline:calc(var(--x)*-1);--w:8.6cqw}.lbl span,.monitor b{display:none}.bub{font-size:12px;padding:3px 8px}.rooms a{--p:28px}.rooms a{min-height:88vw;padding:28px}.rooms h3{font-size:34px}
 }
@@ -241,3 +241,5 @@ footer{display:flex;align-items:center;gap:24px;padding-block:44px;font-size:16p
 .faq summary{display:flex;width:auto;border:0;text-decoration:none;align-items:center;justify-content:space-between;gap:20px;padding:clamp(17px,1.5vw,28px) 0;cursor:pointer;list-style:none;font-size:clamp(17px,1.32vw,24px);font-weight:700;line-height:1.4;letter-spacing:-.025em}.faq summary::-webkit-details-marker{display:none}
 .faq summary::after{content:"";flex:none;width:.6em;height:.6em;margin:-.25em .2em 0 0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .25s}.faq [open]>summary::after{transform:translateY(.25em) rotate(225deg)}
 .faq details p{max-width:40em;padding:0 2.5em clamp(20px,1.8vw,32px) 0;font-size:clamp(15px,1.15vw,20px);line-height:1.7;letter-spacing:-.01em;color:#33435f;word-break:keep-all;overflow-wrap:anywhere}
+/* 휴대폰: 작아서 안 보이는 눈 깜빡임은 뺀다 */
+@media(max-width:599px){.ag .eyes,.rooms .ey{animation:none}}
