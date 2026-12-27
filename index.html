@@ -146,6 +146,8 @@ if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){window.dataLayer=windo
 <footer class="wrap"><img src="assets/emblem.png" alt="JANGWORKS 엠블럼" width="84" loading="lazy" decoding="async"><p class="sig"><b>장웍스</b><i> │ </i><span>AI · Automation · Growth</span></p><p class="ways"><a href="https://jangworks.notion.site/AI-AX-16-200-350aacdc077280d494c0d520ce939d1f" target="_blank" rel="noopener">포트폴리오</a><a href="https://blog.naver.com/jangworks" target="_blank" rel="noopener">블로그</a></p></footer>
 <script>
 const $=i=>document.getElementById(i);
+/* 화면에 들어오고 나가는 신호가 밀려 한꺼번에 오면 맨 마지막 것만 믿는다 */
+const see=(f,o)=>new IntersectionObserver(L=>f(L[L.length-1]),o);
 /* 첫 화면: 아홉 글자 */
 const G=(n,c,h,f)=>`<div class="g" aria-hidden="true" style="grid-template-columns:repeat(${c},1fr)">${Array.from({length:n},(_,i)=>`<i style="height:${h}px;${f(i)}"></i>`).join('')}</div>`;
 const R=[
@@ -169,7 +171,7 @@ fit();document.fonts.load('100px Anton').then(fit);
 const resized=f=>{let w=innerWidth;addEventListener('resize',()=>{if(innerWidth===w&&matchMedia('(pointer:coarse)').matches)return;w=innerWidth;f()})};
 /* 휴대폰·태블릿: 화면을 내리는 동안은 장면을 새로 그리지 않고, 멈추면 바로 이어서 움직인다 */
 let moving=false;{let end=0;if(matchMedia('(pointer:coarse)').matches)addEventListener('scroll',()=>{moving=true;clearTimeout(end);end=setTimeout(()=>moving=false,140)},{passive:true})}
-new IntersectionObserver(([e])=>$('nav').classList.toggle('in',!e.isIntersecting),{rootMargin:'-80px 0px 0px'}).observe(hero);
+see(e=>$('nav').classList.toggle('in',!e.isIntersecting),{rootMargin:'-80px 0px 0px'}).observe(hero);
 
 /* 메뉴로 옮겨 갈 때 주소에 #이름을 남기지 않는다. 남으면 다음에 열 때 그 자리로 저절로 내려간다 */
 addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#"]');if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey)return;const s=document.getElementById(a.hash.slice(1));if(!s)return;e.preventDefault();s.scrollIntoView();s.tabIndex=-1;s.focus({preventScroll:true})});
@@ -207,7 +209,7 @@ const play=dt=>{const r=stg.getBoundingClientRect(),v=(Math.min(r.bottom,innerHe
 function tick(t){const dt=Math.min(250,t-at||16);at=t;if(!calm.matches)play(dt);else{g=1;q=goal();p=q}
  const same=p+g===seen;if(!same){draw();seen=p+g}if(run)same&&!calm.matches?later=setTimeout(()=>later=requestAnimationFrame(tick),40):later=requestAnimationFrame(tick)}
 let later=0;const stop=()=>{clearTimeout(later);cancelAnimationFrame(later)};
-new IntersectionObserver(([e])=>{const was=run;run=e.isIntersecting;if(!run)stop();/* 휴대폰은 기다림 없이 첫 움직임부터 시작한다 */
+see(e=>{const was=run;run=e.isIntersecting;if(!run)stop();/* 휴대폰은 기다림 없이 첫 움직임부터 시작한다 */
  if(run&&!was){at=0;T=innerWidth<600?STAY+MOVE*.2:0;requestAnimationFrame(tick)}},{rootMargin:'200px'}).observe(sec);
 resized(draw);draw();
 /* 첫 화면: 손끝을 따라 생기는 깊이 */
@@ -343,14 +345,14 @@ async function start(){if(busy)return;busy=true;go.disabled=true;go.textContent=
 go.onclick=()=>ok?ok():(say(me,''),start());
 /* 차례가 아닌 직원도 제 일을 한다 */
 if(!calm)setInterval(()=>{if(!live||moving&&open<=0)return;const r=Q.filter(a=>!a.busy&&!a.el.classList.contains('work'));const a=r[Math.random()*r.length|0];if(a){a.el.classList.add('work');setTimeout(()=>{if(!a.desk.classList.contains('now'))a.el.classList.remove('work')},2200)}},matchMedia('(max-width:1000px),(pointer:coarse)').matches?2400:900);
-let first=true;new IntersectionObserver(([e])=>{live=e.isIntersecting;fl.classList.toggle('live',live);kick();if(e.intersectionRatio>.14&&first&&!calm){first=false;start()}},{threshold:[0,.15]}).observe(fl)}
+let first=true;see(e=>{live=e.isIntersecting;fl.classList.toggle('live',live);kick();if(e.intersectionRatio>.14&&first&&!calm){first=false;start()}},{threshold:[0,.15]}).observe(fl)}
 /* 휴대폰: 강의 사진 두 줄과 교육기관 한 줄이 옆으로 돈다. 손으로 밀면 그만큼 움직인다 */
 {const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,phone=matchMedia('(max-width:599px)'),wide=matchMedia('(min-width:600px)');
 const belt=(el,speed,direction,mq=phone,cls='dup')=>{[...el.children].forEach(k=>{const c=k.cloneNode(true);c.classList.add(cls);c.setAttribute('aria-hidden','true');if(c.alt)c.alt='';c.querySelectorAll('img').forEach(i=>i.alt='');el.append(c)});
  let an=null,half=1,dur=1,seen=false,held=null,over=false;const go=()=>an&&(seen&&held===null&&!over?an.play():an.pause());
  const set=()=>{an?.cancel();an=null;if(!mq.matches||calm)return;half=el.offsetWidth/2;dur=half/speed*1000;an=el.animate([{transform:'none'},{transform:'translateX(-50%)'}],{duration:dur,iterations:Infinity,direction});go()};
  set();mq.addEventListener('change',set);
- new IntersectionObserver(([e])=>{seen=e.isIntersecting;go()}).observe(el.parentElement);
+ see(e=>{seen=e.isIntersecting;go()}).observe(el.parentElement);
  el.addEventListener('pointerenter',e=>{over=e.pointerType==='mouse';go()});el.addEventListener('pointerleave',()=>{over=false;go()});
  el.addEventListener('pointerdown',e=>{if(!an)return;held=e.clientX;el.setPointerCapture(e.pointerId);go()});
  el.addEventListener('pointermove',e=>{if(!an||held===null)return;const m=(held-e.clientX)/half*dur*(direction==='reverse'?-1:1);held=e.clientX;an.currentTime=((an.currentTime+m)%dur+dur)%dur});
@@ -365,20 +367,20 @@ document.querySelectorAll('.drum').forEach((d,nth)=>{const cyl=d.querySelector('
  const tick=t=>{if(!live)return;const dt=Math.min(500,t-last);last=t;if(auto&&!moving&&!d.matches(':hover')){left-=dt;if(left<=0){left=HOLD;show(k+1)}}clearTimeout(beat);beat=setTimeout(()=>tick(performance.now()),250)};
  T.forEach((b,m)=>b.onclick=()=>{let g=m-((k%n+n)%n);if(g>n/2)g-=n;if(g<-n/2)g+=n;pick(k+g)});
  const st=d.querySelector('.stg');let x0=null;st.addEventListener('pointerdown',e=>{x0=e.clientX;st.setPointerCapture(e.pointerId)});st.addEventListener('pointermove',e=>{if(x0===null)return;const m=e.clientX-x0;if(Math.abs(m)>42){x0=null;pick(k+(m<0?1:-1))}});for(const v of ['pointerup','pointercancel'])st.addEventListener(v,()=>x0=null);
- new IntersectionObserver(([e])=>{const was=live;live=e.isIntersecting;d.classList.toggle('live',live);if(live&&!was){last=performance.now();tick(last)}},{threshold:.15}).observe(d);show(0)});
-new IntersectionObserver(([e])=>e.target.classList.toggle('live',e.isIntersecting)).observe($('mates'));
+ see(e=>{const was=live;live=e.isIntersecting;d.classList.toggle('live',live);if(live&&!was){last=performance.now();tick(last)}},{threshold:.15}).observe(d);show(0)});
+see(e=>e.target.classList.toggle('live',e.isIntersecting)).observe($('mates'));
 /* 브랜드 이름: 글자 폭을 재서 이름 사이가 똑같이 벌어지게 둔다. 휴대폰 화면에서만 쓴다 */
 const fit=()=>document.querySelectorAll('.hoop').forEach(u=>{const L=[...u.children],W=L.map(e=>e.offsetWidth+20),all=W.reduce((a,b)=>a+b);let x=0;u.style.setProperty('--r',all/6.2832+'px');L.forEach((e,i)=>{e.style.setProperty('--a',(x+W[i]/2)/all*360+'deg');x+=W[i]})});
 fit();document.fonts.ready.then(fit);document.fonts.addEventListener?.('loadingdone',fit);resized(fit)}
 /* 먼 장면(far)은 그리지 않고 한 화면 앞에서 미리 되살린다. 화면 밖(off)에서는 움직임을 완전히 끈다. 하나라도 돌면 페이지 전체가 쉬지 못해 스크롤이 끊긴다 */
 {const io=new IntersectionObserver(L=>L.forEach(e=>e.target.classList.toggle('far',!e.isIntersecting)),{rootMargin:'100% 0px'}),out=new IntersectionObserver(L=>L.forEach(e=>e.target.classList.toggle('off',e.target.matches('.pm,.game')?e.intersectionRatio<.29:!e.isIntersecting)),{threshold:[0,.3]});document.querySelectorAll('.stage3d,.floor,.stg,.hoops,.rooms>a').forEach(e=>{io.observe(e);out.observe(e)});
-const ph=new IntersectionObserver(([e])=>{if(e.isIntersecting){ph.disconnect();document.querySelectorAll('.row img').forEach(i=>i.loading='eager')}},{rootMargin:'250% 0px'});ph.observe(document.querySelector('.frames'))}
+const ph=see(e=>{if(e.isIntersecting){ph.disconnect();document.querySelectorAll('.row img').forEach(i=>i.loading='eager')}},{rootMargin:'250% 0px'});ph.observe(document.querySelector('.frames'))}
 /* 영상: 보이면 소리 없이 제목까지, 누르면 처음부터 소리와 함께 */
 {const v=$('movie'),b=$('play');let full=false,held=false;
 const intro=()=>{full=false;v.controls=false;b.hidden=false;v.muted=true;v.src='assets/galaxy-intro.mp4'};
 b.onclick=()=>{full=true;b.hidden=true;v.src='assets/galaxy.mp4';v.muted=false;v.controls=true;v.play().catch(()=>{});v.focus()};
 v.onended=()=>{if(full)intro()};
-new IntersectionObserver(([e])=>{if(e.isIntersecting){if(full?held:!matchMedia('(prefers-reduced-motion:reduce)').matches&&!v.currentTime)v.play().catch(()=>{});held=false}
+see(e=>{if(e.isIntersecting){if(full?held:!matchMedia('(prefers-reduced-motion:reduce)').matches&&!v.currentTime)v.play().catch(()=>{});held=false}
 else if(!v.paused&&!document.fullscreenElement){held=full;v.pause()}},{threshold:.35}).observe($('screen'))}
 /* 아고라: 첫 화면의 선생님과 자비스 코어 */
 {const box=$('jarvis'),t=box.querySelector('canvas');
@@ -391,7 +393,7 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const o={duration:150
  const set=on=>box.getAnimations({subtree:true}).forEach(a=>on?a.play():a.pause());set(false);
  /* 구체가 막 나타나는 순간부터 시작한다 */
  box.getAnimations({subtree:true}).forEach(a=>a.currentTime=2600);
- new IntersectionObserver(([e])=>set(e.isIntersecting)).observe(box);}}
+ see(e=>set(e.isIntersecting)).observe(box);}}
 /* PM 오피스: 실무자 배치 → 회사 출근 → 긴급 미션 → 직무별 협업 → 보고서 제출 */
 {const t=$('team'),P=[...t.querySelectorAll('.wk')],st=t.querySelector('.st'),cur=t.querySelector('.cur'),say=t.querySelector('.say'),name=t.querySelector('.step b'),dots=[...t.querySelectorAll('.step i')];
 const at=P.map(p=>['--x','--y'].map(v=>+p.style.getPropertyValue(v)));
@@ -416,7 +418,7 @@ S.push([()=>cur.classList.remove('on'),700],
 let k=0,timer=0,on=false;
 const show=()=>{const [f,d]=S[k];f();t.dataset.k=k;k=(k+1)%S.length;timer=setTimeout(show,d)};
 if(matchMedia('(prefers-reduced-motion:reduce)').matches){P.forEach(p=>p.classList.add('up1','in'));t.classList.add('team-in','mission');pos(st,50,88);label(2,'긴급 미션')}
-else new IntersectionObserver(([e])=>{const v=e.intersectionRatio>.29;t.classList.toggle('run',v);if(v&&!on){on=true;show()}else if(!v&&on){on=false;clearTimeout(timer)}},{threshold:[0,.3]}).observe(t)}
+else see(e=>{const v=e.intersectionRatio>.29;t.classList.toggle('run',v);if(v&&!on){on=true;show()}else if(!v&&on){on=false;clearTimeout(timer)}},{threshold:[0,.3]}).observe(t)}
 
 /* 온보딩 게임: 실제 문제로 도는 한 판 */
 {const s=$('sim'),q=s.querySelector('.q'),o=[...s.querySelectorAll('.o')],g=s.querySelector('.gauge b'),bar=s.querySelector('.gauge i');
@@ -429,7 +431,7 @@ const show=()=>{const [a,b,c]=T[i];
  if(step===3){s.className='sim open yes';o[c].classList.add('right');g.textContent=i+1;bar.style.width=(i+1)/3*100+'%'}
  const d=[1300,1500,450,2100][step];step=(step+1)%4;if(!step)i=(i+1)%3;timer=setTimeout(show,d)};
 if(matchMedia('(prefers-reduced-motion:reduce)').matches){q.textContent=T[0][0];o.forEach((e,n)=>e.textContent=T[0][1][n]);s.className='sim open yes';o[1].classList.add('right');g.textContent=1;bar.style.width='33%'}
-else new IntersectionObserver(([e])=>{const v=e.intersectionRatio>.29;if(v&&!on){on=true;show()}else if(!v&&on){on=false;clearTimeout(timer)}},{threshold:[0,.3]}).observe(s)}
+else see(e=>{const v=e.intersectionRatio>.29;if(v&&!on){on=true;show()}else if(!v&&on){on=false;clearTimeout(timer)}},{threshold:[0,.3]}).observe(s)}
 
 /* 커리큘럼 제안 요청: 메일 주소와 요청 양식을 각각 복사한다 */
 {const d=$('ask'),msg=$('askP'),bt=[...d.querySelectorAll('[data-copy]')];bt.forEach(b=>b.dataset.t=b.textContent);
