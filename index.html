@@ -295,8 +295,8 @@ const draw=a=>{at(a.el,a.x,a.y);a.el.style.zIndex=10+Math.round(a.y)};
 const all=()=>{fixed.forEach(f=>at(...f));[...Q,me].forEach(draw)};all();resized(all);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* 화면에 보일 때만 흐르는 시계 */
-const jobs=new Set();let live=false,tick=false,last=0;
-const frame=t=>{const d=Math.min(250,t-last);last=t;if(!moving)for(const j of [...jobs])if(j(d))jobs.delete(j);if(live&&jobs.size)requestAnimationFrame(frame);else tick=false};
+const jobs=new Set();let live=false,tick=false,last=0,open=3000; /* open: 처음 3초는 화면을 내리는 중에도 움직인다 */
+const frame=t=>{const d=Math.min(250,t-last);last=t;if(!moving||open>0){if(busy)open-=d;for(const j of [...jobs])if(j(d))jobs.delete(j)}if(live&&jobs.size)requestAnimationFrame(frame);else tick=false};
 const kick=()=>{if(live&&!tick&&jobs.size){tick=true;last=performance.now();requestAnimationFrame(frame)}};
 const run=f=>new Promise(r=>{jobs.add(d=>f(d)&&(r(),true));kick()});
 const wait=ms=>{let n=ms;return run(d=>(n-=d)<=0)};
@@ -328,19 +328,21 @@ const review=async(a,f)=>{const m=a.desk.querySelector('b');a.el.classList.add('
  await pass(p,[51,34]);p.el.remove();a.el.classList.add('carry','fixed');say(me,'');act(false);await walk(a,a.hx,a.hy);a.el.classList.remove('carry');
  log.innerHTML=`<b>${a.nm}</b> ${f.job}`;m.textContent=f.mon;a.desk.className='obj desk2 now';a.el.classList.add('work');await wait(1600);a.el.classList.remove('work');m.textContent=f.out;a.desk.className='obj desk2 done'};
 async function start(){if(busy)return;busy=true;go.disabled=true;go.textContent='진행 중';Q.forEach(a=>{a.desk.className='obj desk2';a.el.classList.remove('fixed')});
- boss('의뢰를 읽고 수업 방향을 정합니다');say(me,'바로 쓸 결과물을 남기죠');await wait(2300);say(me,'');
+ boss('의뢰를 읽고 수업 방향을 정합니다');say(me,'바로 쓸 결과물을 남기죠');wait(2300).then(()=>say(me,''));
+ /* 대표가 말하는 동안 직원들은 이미 일하고 있다 */
+ Q[0].busy=true;Q[0].desk.classList.add('now');Q.forEach((a,i)=>i%3||a.el.classList.add('work'));setTimeout(()=>Q.forEach((a,i)=>i&&!(i%3)&&!a.desk.classList.contains('now')&&a.el.classList.remove('work')),2200);await wait(1200);
  for(let i=0;i<Q.length;i++){const a=Q[i],m=a.desk.querySelector('b'),f=FIX[a.id];a.busy=true;
   if(GIVE[a.id])await give(a,GIVE[a.id]);
   log.innerHTML=`<b>${a.nm}</b> ${a.job}`;m.textContent=f?a.out+' 초안':a.out||'전체 점검';a.desk.classList.add('now');a.el.classList.add('work');
-  await wait(1400);a.el.classList.remove('work');a.desk.classList.remove('now');a.desk.classList.add('done');
+  await wait(i?1400:500);a.el.classList.remove('work');a.desk.classList.remove('now');a.desk.classList.add('done');
   if(f)await review(a,f);
   const n=Q[i+1];if(n){a.el.classList.add('carry');await walk(a,n.hx+(n.hx>85?-8.5:8.5),n.hy);say(a,(f?f.out:a.out)+' 받으세요');await wait(650);say(a,'');a.el.classList.remove('carry');walk(a,a.hx,a.hy).then(()=>a.busy=false)}
   else{a.el.classList.add('carry');await walk(a,50,37);a.el.classList.remove('carry');act(true);const p=paper(51,33);await pass(p,[50,19]);boss('처음부터 끝까지 넘겨 보며 직접 고칩니다');say(me,'마지막은 제가 직접 봅니다');await wait(900);p.el.classList.add('marked');await wait(1900);p.el.remove();act(false);walk(a,a.hx,a.hy).then(()=>a.busy=false)}}
  say(me,'이제 강의하러 갑니다');boss('확인을 마치고 강의장으로 갑니다');go.disabled=false;go.textContent='다시 보기';busy=false}
 go.onclick=()=>ok?ok():(say(me,''),start());
 /* 차례가 아닌 직원도 제 일을 한다 */
-if(!calm)setInterval(()=>{if(!live||moving)return;const r=Q.filter(a=>!a.busy&&!a.el.classList.contains('work'));const a=r[Math.random()*r.length|0];if(a){a.el.classList.add('work');setTimeout(()=>{if(!a.desk.classList.contains('now'))a.el.classList.remove('work')},2200)}},900);
-let first=true;new IntersectionObserver(([e])=>{live=e.isIntersecting;fl.classList.toggle('live',live);kick();if(e.intersectionRatio>.4&&first&&!calm){first=false;start()}},{threshold:[0,.45]}).observe(fl)}
+if(!calm)setInterval(()=>{if(!live||moving&&open<=0)return;const r=Q.filter(a=>!a.busy&&!a.el.classList.contains('work'));const a=r[Math.random()*r.length|0];if(a){a.el.classList.add('work');setTimeout(()=>{if(!a.desk.classList.contains('now'))a.el.classList.remove('work')},2200)}},900);
+let first=true;new IntersectionObserver(([e])=>{live=e.isIntersecting;fl.classList.toggle('live',live);kick();if(e.intersectionRatio>.14&&first&&!calm){first=false;start()}},{threshold:[0,.15]}).observe(fl)}
 /* 휴대폰: 강의 사진 두 줄과 교육기관 한 줄이 옆으로 돈다. 손으로 밀면 그만큼 움직인다 */
 {const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,phone=matchMedia('(max-width:599px)'),wide=matchMedia('(min-width:600px)');
 const belt=(el,speed,direction,mq=phone,cls='dup')=>{[...el.children].forEach(k=>{const c=k.cloneNode(true);c.classList.add(cls);c.setAttribute('aria-hidden','true');if(c.alt)c.alt='';c.querySelectorAll('img').forEach(i=>i.alt='');el.append(c)});
@@ -386,7 +388,11 @@ const trace=box.querySelector('.orb-launch');for(let i=0;i<16;i++){const s=docum
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const o={duration:15000,iterations:Infinity},k=Array.from({length:181},(_,i)=>np(i/12)),A=[trace.animate(k,o)];
  box.querySelectorAll('.orbit-trace').forEach((e,i)=>A.push(e.animate(k,{...o,delay:(i+1)*29})));
  const set=on=>box.getAnimations({subtree:true}).forEach(a=>on?a.play():a.pause());set(false);
- let near=false;new IntersectionObserver(([e])=>{near=e.isIntersecting;set(near&&!moving)}).observe(box);onMove.push(v=>{if(near)A.forEach(a=>v?a.pause():a.play())})}}
+ /* 구체가 막 나타나는 순간부터 시작한다. 화면에 들어온 뒤 3초는 내리는 중에도 움직인다 */
+ box.getAnimations({subtree:true}).forEach(a=>a.currentTime=2600);
+ let near=false,fresh=0,late=0;const hold=()=>{clearTimeout(late);if(near&&moving)A.forEach(a=>a.pause())};
+ new IntersectionObserver(([e])=>{near=e.isIntersecting;clearTimeout(late);if(near){fresh=performance.now()+3000;late=setTimeout(hold,3000)}set(near)}).observe(box);
+ onMove.push(v=>{if(!near)return;if(!v)A.forEach(a=>a.play());else if(performance.now()>fresh)hold()})}}
 /* PM 오피스: 실무자 배치 → 회사 출근 → 긴급 미션 → 직무별 협업 → 보고서 제출 */
 {const t=$('team'),P=[...t.querySelectorAll('.wk')],st=t.querySelector('.st'),cur=t.querySelector('.cur'),say=t.querySelector('.say'),name=t.querySelector('.step b'),dots=[...t.querySelectorAll('.step i')];
 const at=P.map(p=>['--x','--y'].map(v=>+p.style.getPropertyValue(v)));
