@@ -83,5 +83,6 @@ jangworksbiz@gmail.com으로 기업명, 대상 인원, 대상 직무, 희망 교
 ## 링크
 
 - [홈페이지](https://jang-works.vercel.app/)
+- [AX 기업교육](https://jang-works.vercel.app/ax-training/): 교육 대상별 네 가지 과정, 실무자 과정 6차시 커리큘럼 예시, 진행 순서, 자주 묻는 질문
 - [블로그](https://blog.naver.com/jangworks)
 - [카카오톡 채널](https://pf.kakao.com/_GuCxfX)
