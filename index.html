@@ -196,17 +196,18 @@ function draw(){const W=innerWidth,H=stg.clientHeight,tall=W<600,u=tall?W/760:Ma
  w.style.transform=`translate(${tall?W*.5:W*.68}px,${tall?H-W*.36:H*.55}px) scale(${m[2]*u*dip}) ${flat.matches?'scaleY(.559193)':'rotateX(56deg)'} rotateZ(-38deg) translate(${-m[0]}px,${-m[1]}px)`;
  for(const [e,s,o] of parts)set(e,Math.max(.001,g*eo(cl((p-s+.62-o*.5)/.5))));
  lines.forEach((e,n)=>set(e,g*cl((p-n-1.3)/.5)));
- const n=g<1?0:Math.min(5,Math.round(p));if(n!==last){caps.forEach((c,j)=>{c.classList.toggle('now',j===n);c.inert=j!==n});last=n}}
+ const n=g<1||tall&&p<.8?0:Math.min(5,Math.round(p));if(n!==last){caps.forEach((c,j)=>{c.classList.toggle('now',j===n);c.inert=j!==n});last=n}}
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 /* 화면에 들어오면 처음부터 저절로 재생하고 되풀이한다. 움직임 줄이기를 켠 기기에서만 스크롤로 넘긴다 */
 const STAY=1800,MOVE=1100,BACK=700,ONE=STAY+MOVE,END=5*ONE+STAY+600;
 let T=0;
-const play=dt=>{const r=stg.getBoundingClientRect();if(Math.min(r.bottom,innerHeight)-Math.max(r.top,0)>r.height*.45)T+=dt;if(T>=END+BACK)T=0;
+/* 휴대폰은 제목이 보이면(30%) 내리는 중에도 첫 장면을 바로 움직이고, 그다음 장면부터는 멈춰서 볼 때만 넘긴다 */
+const play=dt=>{const r=stg.getBoundingClientRect(),v=(Math.min(r.bottom,innerHeight)-Math.max(r.top,0))/r.height;if(innerWidth<600&&T<ONE?v>.3:!moving&&v>.45)T+=dt;if(T>=END+BACK)T=0;
  const n=Math.min(5,T/ONE|0);g=T>END?1-es((T-END)/BACK):1;p=n<5?n+cl((T-n*ONE-STAY)/MOVE):5};
-function tick(t){const dt=Math.min(250,t-at||16);at=t;if(!calm.matches){if(moving){if(run)requestAnimationFrame(tick);return}play(dt)}else{g=1;q=goal();p=q}
+function tick(t){const dt=Math.min(250,t-at||16);at=t;if(!calm.matches)play(dt);else{g=1;q=goal();p=q}
  if(p+g!==seen){draw();seen=p+g}if(run)requestAnimationFrame(tick)}
-new IntersectionObserver(([e])=>{const was=run;run=e.isIntersecting;/* 휴대폰은 첫 장면을 짧게 두고 바로 움직인다 */
- if(run&&!was){at=0;T=innerWidth<600?STAY-500:0;requestAnimationFrame(tick)}},{rootMargin:'200px'}).observe(sec);
+new IntersectionObserver(([e])=>{const was=run;run=e.isIntersecting;/* 휴대폰은 기다림 없이 첫 움직임부터 시작한다 */
+ if(run&&!was){at=0;T=innerWidth<600?STAY+MOVE*.2:0;requestAnimationFrame(tick)}},{rootMargin:'200px'}).observe(sec);
 resized(draw);draw();
 /* 첫 화면: 손끝을 따라 생기는 깊이 */
 if(matchMedia('(hover:hover)').matches&&!calm.matches)hero.addEventListener('pointermove',e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;hero.style.setProperty('--mx',x.toFixed(3));hero.style.setProperty('--my',y.toFixed(3))})}
