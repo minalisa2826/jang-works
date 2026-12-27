@@ -168,7 +168,7 @@ fit();document.fonts.load('100px Anton').then(fit);
 /* 휴대폰은 내릴 때 주소창이 접히며 높이만 바뀐다. 그때마다 다시 재면 끊기므로 폭이 바뀔 때만 다시 잰다 */
 const resized=f=>{let w=innerWidth;addEventListener('resize',()=>{if(innerWidth===w&&matchMedia('(pointer:coarse)').matches)return;w=innerWidth;f()})};
 /* 휴대폰·태블릿: 화면을 내리는 동안은 장면을 새로 그리지 않고, 멈추면 바로 이어서 움직인다 */
-let moving=false;const onMove=[];{let end=0;const set=v=>{moving=v;onMove.forEach(f=>f(v))};if(matchMedia('(pointer:coarse)').matches)addEventListener('scroll',()=>{if(!moving)set(true);clearTimeout(end);end=setTimeout(()=>set(false),140)},{passive:true})}
+let moving=false;{let end=0;if(matchMedia('(pointer:coarse)').matches)addEventListener('scroll',()=>{moving=true;clearTimeout(end);end=setTimeout(()=>moving=false,140)},{passive:true})}
 new IntersectionObserver(([e])=>$('nav').classList.toggle('in',!e.isIntersecting),{rootMargin:'-80px 0px 0px'}).observe(hero);
 
 /* 메뉴로 옮겨 갈 때 주소에 #이름을 남기지 않는다. 남으면 다음에 열 때 그 자리로 저절로 내려간다 */
@@ -205,8 +205,9 @@ let T=0;
 const play=dt=>{const r=stg.getBoundingClientRect(),v=(Math.min(r.bottom,innerHeight)-Math.max(r.top,0))/r.height;if(innerWidth<600&&T<ONE?v>.3:!moving&&v>.45)T+=dt;if(T>=END+BACK)T=0;
  const n=Math.min(5,T/ONE|0);g=T>END?1-es((T-END)/BACK):1;p=n<5?n+cl((T-n*ONE-STAY)/MOVE):5};
 function tick(t){const dt=Math.min(250,t-at||16);at=t;if(!calm.matches)play(dt);else{g=1;q=goal();p=q}
- if(p+g!==seen){draw();seen=p+g}if(run)requestAnimationFrame(tick)}
-new IntersectionObserver(([e])=>{const was=run;run=e.isIntersecting;/* 휴대폰은 기다림 없이 첫 움직임부터 시작한다 */
+ const same=p+g===seen;if(!same){draw();seen=p+g}if(run)same&&!calm.matches?later=setTimeout(()=>later=requestAnimationFrame(tick),40):later=requestAnimationFrame(tick)}
+let later=0;const stop=()=>{clearTimeout(later);cancelAnimationFrame(later)};
+new IntersectionObserver(([e])=>{const was=run;run=e.isIntersecting;if(!run)stop();/* 휴대폰은 기다림 없이 첫 움직임부터 시작한다 */
  if(run&&!was){at=0;T=innerWidth<600?STAY+MOVE*.2:0;requestAnimationFrame(tick)}},{rootMargin:'200px'}).observe(sec);
 resized(draw);draw();
 /* 첫 화면: 손끝을 따라 생기는 깊이 */
@@ -285,14 +286,14 @@ function charSVG(id,c){
 }
 const Q=[['a1','다온','접수','#2F66C8',12,55,'의뢰 메일을 카드로 정리합니다','의뢰 카드'],['a3','미르','확정','#B4486B',31,55,'일정이 겹치는지 확인합니다','조건 확정서'],['a4','루아','일정','#1F8A8A',69,55,'캘린더에 강의를 올립니다','강의 일정'],['a9','도윤','커리큘럼','#0F8FA8',10,88,'건네받은 자료로 커리큘럼 초안을 짭니다','커리큘럼'],['a5','이안','교안','#2E7D5B',29.5,88,'교안을 설계합니다','교안'],['a6','소담','슬라이드','#C2611F',50,88,'슬라이드 초안을 만듭니다','슬라이드'],['a7','해솔','강사 노트','#4F6BA8',70.5,88,'강사 노트를 씁니다','강사 노트'],['a8','나래','복습 카드','#8A6A1F',90,88,'복습 카드를 만듭니다','복습 카드'],['a11','세아','실습 자료','#D9556B',70,25,'실습 자료를 준비합니다','실습 자료'],['a10','하린','강의 이력','#9B4DCA',88,55,'강의 이력을 남깁니다','강의 이력'],['a12','지후','보관','#5C6B7A',88,25,'자료를 한 묶음으로 보관합니다','강의 묶음'],['a0','한결','총괄','#5741D8',24,25,'빠진 것이 없는지 확인합니다','']]
 .map(([id,nm,rl,c,hx,hy,job,out])=>({id,nm,rl,c,hx,hy,job,out,x:hx,y:hy}));
-const fl=$('floor'),go=$('go'),log=$('log'),at=(e,x,y)=>{e.style.left=x+'%';e.style.top=y+'%'};
+const fl=$('floor'),go=$('go'),log=$('log');let FW=1,FH=1;const size=()=>{FW=fl.clientWidth;FH=fl.clientHeight},at=(e,x,y)=>{e.style.translate=(x*FW/100).toFixed(1)+'px '+(y*FH/100).toFixed(1)+'px'};size();
 const mkEl=(cls,html)=>{const e=document.createElement('div');e.className=cls;e.innerHTML=html;fl.append(e);return e};
 const fixed=[];const put=(e,x,y)=>{fixed.push([e,x,y]);at(e,x,y);return e};
 put(mkEl('obj rug',''),50,18);
 Q.forEach(a=>{a.desk=put(mkEl('obj desk2','<div class="monitor"><b></b><i></i></div><span class="mug"></span>'),a.hx,a.hy-11.5);a.el=mkEl('ag',`<div class="fig">${charSVG(a.id,a.c)}</div><div class="lbl">${a.nm}<span> ${a.rl}</span></div>`)});
 const me={x:50,y:11,el:mkEl('ag me',`<div class="fig">${charSVG('me','#7132F5')}</div>`)};put(mkEl('obj boss-desk','대표님'),50,21);
 const draw=a=>{at(a.el,a.x,a.y);a.el.style.zIndex=10+Math.round(a.y)};
-const all=()=>{fixed.forEach(f=>at(...f));[...Q,me].forEach(draw)};all();resized(all);
+const all=()=>{size();fixed.forEach(f=>at(...f));[...Q,me].forEach(draw)};all();new ResizeObserver(()=>{if(fl.clientWidth!==FW||fl.clientHeight!==FH)all()}).observe(fl);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* 화면에 보일 때만 흐르는 시계 */
 const jobs=new Set();let live=false,tick=false,last=0,open=3000; /* open: 처음 3초는 화면을 내리는 중에도 움직인다 */
@@ -304,10 +305,10 @@ const zone=y=>y<46?38:72.5;
 const walk=async(a,x,y,via)=>{const f=zone(a.y),t=zone(y),p=via?[...via]:[[a.x,f]];if(!via){if(f!==t)p.push([50,f],[50,t]);p.push([x,t])}p.push([x,y]);
  if(calm){a.x=x;a.y=y;draw(a);return}
  a.el.classList.remove('work');a.el.classList.add('walk');
- await run(d=>{let s=fl.clientWidth*.62*d/1000;const W=fl.clientWidth,H=fl.clientHeight;
+ await run(d=>{let s=FW*.62*d/1000;const W=FW,H=FH;
   while(s>0&&p.length){const [px,py]=p[0],dx=(px-a.x)/100*W,dy=(py-a.y)/100*H,l=Math.hypot(dx,dy);if(Math.abs(dx)>1)a.el.classList.toggle('left',dx<0);if(l<=s){a.x=px;a.y=py;p.shift();s-=l}else{a.x+=dx/l*s/W*100;a.y+=dy/l*s/H*100;s=0}}
   draw(a);return !p.length});a.el.classList.remove('walk','left')};
-const say=(a,t,c='')=>{a.b&&a.b.remove();a.b=null;if(!t&&a===me)draw(me);if(t){a.b=document.createElement('div');a.b.className='bub '+c;a.b.textContent=t;a.el.append(a.b);a.el.style.zIndex=a===me?205:200;if(!c&&(a!==me||a.y>40)){const W=fl.clientWidth,h=a.b.offsetWidth/2+4,x=a.x*W/100;a.b.style.marginLeft=Math.max(h-x,Math.min(0,W-h-x))+'px'}}};
+const say=(a,t,c='')=>{a.b&&a.b.remove();a.b=null;if(!t&&a===me)draw(me);if(t){a.b=document.createElement('div');a.b.className='bub '+c;a.b.textContent=t;a.el.append(a.b);a.el.style.zIndex=a===me?205:200;if(!c&&(a!==me||a.y>40)){const W=FW,h=a.b.offsetWidth/2+4,x=a.x*W/100;a.b.style.marginLeft=Math.max(h-x,Math.min(0,W-h-x))+'px'}}};
 /* 문서 한 장이 손에서 손으로 넘어간다. 대표가 고친 문서에는 붉은 표시가 남는다 */
 const PAPER='<svg viewBox="0 0 34 42"><path d="M2 2h22l8 8v30H2z" fill="#fff" stroke="#101114" stroke-width="2" stroke-linejoin="round"/><path d="M8 14h13M8 21h18M8 28h18M8 35h10" stroke="#9fb0ca" stroke-width="2.4"/><g class="pen" fill="none" stroke="#e5372b" stroke-width="3" stroke-linecap="round"><path pathLength="1" d="M6 21c6-3 14 3 21-1"/><path pathLength="1" d="M8 30c0-6 16-6 16 0s-16 6-16 0"/></g></svg>';
 const pass=async(p,to,ms=520)=>{const x=p.x,y=p.y;let n=calm?ms:0;await run(d=>{n=Math.min(ms,n+d);const k=n/ms,e=k*k*(3-2*k);p.x=x+(to[0]-x)*e;p.y=y+(to[1]-y)*e-Math.sin(Math.PI*k)*5;at(p.el,p.x,p.y);return n>=ms})};
@@ -341,7 +342,7 @@ async function start(){if(busy)return;busy=true;go.disabled=true;go.textContent=
  say(me,'이제 강의하러 갑니다');boss('확인을 마치고 강의장으로 갑니다');go.disabled=false;go.textContent='다시 보기';busy=false}
 go.onclick=()=>ok?ok():(say(me,''),start());
 /* 차례가 아닌 직원도 제 일을 한다 */
-if(!calm)setInterval(()=>{if(!live||moving&&open<=0)return;const r=Q.filter(a=>!a.busy&&!a.el.classList.contains('work'));const a=r[Math.random()*r.length|0];if(a){a.el.classList.add('work');setTimeout(()=>{if(!a.desk.classList.contains('now'))a.el.classList.remove('work')},2200)}},900);
+if(!calm)setInterval(()=>{if(!live||moving&&open<=0)return;const r=Q.filter(a=>!a.busy&&!a.el.classList.contains('work'));const a=r[Math.random()*r.length|0];if(a){a.el.classList.add('work');setTimeout(()=>{if(!a.desk.classList.contains('now'))a.el.classList.remove('work')},2200)}},matchMedia('(max-width:1000px),(pointer:coarse)').matches?2400:900);
 let first=true;new IntersectionObserver(([e])=>{live=e.isIntersecting;fl.classList.toggle('live',live);kick();if(e.intersectionRatio>.14&&first&&!calm){first=false;start()}},{threshold:[0,.15]}).observe(fl)}
 /* 휴대폰: 강의 사진 두 줄과 교육기관 한 줄이 옆으로 돈다. 손으로 밀면 그만큼 움직인다 */
 {const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,phone=matchMedia('(max-width:599px)'),wide=matchMedia('(min-width:600px)');
@@ -358,19 +359,19 @@ const belt=(el,speed,direction,mq=phone,cls='dup')=>{[...el.children].forEach(k=
 const [a,b]=document.querySelectorAll('.row');belt(document.querySelector('.frames'),44,'normal',wide,'dupw');belt(a,26,'normal');belt(b,26,'reverse');belt(document.querySelector('.ref'),42,'normal')}
 /* 거쳐온 현장·업무 예시: 면마다 장면이 있는 기둥이 옆으로 돈다. 번갈아 돌고, 직접 고르면 멈춘다 */
 {const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,HOLD=7000;
-document.querySelectorAll('.drum').forEach((d,nth)=>{const cyl=d.querySelector('.cyl'),F=[...d.querySelectorAll('.face')],T=[...d.querySelectorAll('.tabs button')],n=F.length;let k=0,left=HOLD-nth*HOLD/2,auto=!calm,live=false,last=0,off=0;
+document.querySelectorAll('.drum').forEach((d,nth)=>{const cyl=d.querySelector('.cyl'),F=[...d.querySelectorAll('.face')],T=[...d.querySelectorAll('.tabs button')],n=F.length;let k=0,left=HOLD-nth*HOLD/2,auto=!calm,live=false,last=0,off=0,beat=0;
  const show=j=>{const i=(j%n+n)%n;k=j;cyl.style.setProperty('--k',j);clearTimeout(off);F.forEach((f,m)=>{f.setAttribute('aria-hidden',m!==i);f.classList.toggle('front',m===i)});F[i].classList.add('now');off=setTimeout(()=>F.forEach((f,m)=>m!==i&&f.classList.remove('now')),calm?0:900);T.forEach((b,m)=>b.setAttribute('aria-current',m===i))};
  const pick=j=>{auto=false;d.classList.add('held');show(j)};
- const tick=t=>{if(!live)return;const dt=Math.min(200,t-last);last=t;if(auto&&!moving&&!d.matches(':hover')){left-=dt;if(left<=0){left=HOLD;show(k+1)}}requestAnimationFrame(tick)};
+ const tick=t=>{if(!live)return;const dt=Math.min(500,t-last);last=t;if(auto&&!moving&&!d.matches(':hover')){left-=dt;if(left<=0){left=HOLD;show(k+1)}}clearTimeout(beat);beat=setTimeout(()=>tick(performance.now()),250)};
  T.forEach((b,m)=>b.onclick=()=>{let g=m-((k%n+n)%n);if(g>n/2)g-=n;if(g<-n/2)g+=n;pick(k+g)});
  const st=d.querySelector('.stg');let x0=null;st.addEventListener('pointerdown',e=>{x0=e.clientX;st.setPointerCapture(e.pointerId)});st.addEventListener('pointermove',e=>{if(x0===null)return;const m=e.clientX-x0;if(Math.abs(m)>42){x0=null;pick(k+(m<0?1:-1))}});for(const v of ['pointerup','pointercancel'])st.addEventListener(v,()=>x0=null);
- new IntersectionObserver(([e])=>{const was=live;live=e.isIntersecting;d.classList.toggle('live',live);if(live&&!was){last=performance.now();requestAnimationFrame(tick)}},{threshold:.15}).observe(d);show(0)});
+ new IntersectionObserver(([e])=>{const was=live;live=e.isIntersecting;d.classList.toggle('live',live);if(live&&!was){last=performance.now();tick(last)}},{threshold:.15}).observe(d);show(0)});
 new IntersectionObserver(([e])=>e.target.classList.toggle('live',e.isIntersecting)).observe($('mates'));
 /* 브랜드 이름: 글자 폭을 재서 이름 사이가 똑같이 벌어지게 둔다. 휴대폰 화면에서만 쓴다 */
 const fit=()=>document.querySelectorAll('.hoop').forEach(u=>{const L=[...u.children],W=L.map(e=>e.offsetWidth+20),all=W.reduce((a,b)=>a+b);let x=0;u.style.setProperty('--r',all/6.2832+'px');L.forEach((e,i)=>{e.style.setProperty('--a',(x+W[i]/2)/all*360+'deg');x+=W[i]})});
 fit();document.fonts.ready.then(fit);document.fonts.addEventListener?.('loadingdone',fit);resized(fit)}
-/* 화면에서 먼 장면은 그래픽 메모리에서 내려 둔다. 한 화면 반 앞에서 미리 되살린다 */
-{const io=new IntersectionObserver(L=>L.forEach(e=>e.target.classList.toggle('far',!e.isIntersecting)),{rootMargin:'35% 0px'});document.querySelectorAll('.stage3d,.floor,.stg,.hoops,.rooms>a').forEach(e=>io.observe(e));
+/* 먼 장면(far)은 그리지 않고 한 화면 앞에서 미리 되살린다. 화면 밖(off)에서는 움직임을 완전히 끈다. 하나라도 돌면 페이지 전체가 쉬지 못해 스크롤이 끊긴다 */
+{const io=new IntersectionObserver(L=>L.forEach(e=>e.target.classList.toggle('far',!e.isIntersecting)),{rootMargin:'100% 0px'}),out=new IntersectionObserver(L=>L.forEach(e=>e.target.classList.toggle('off',e.target.matches('.pm,.game')?e.intersectionRatio<.29:!e.isIntersecting)),{threshold:[0,.3]});document.querySelectorAll('.stage3d,.floor,.stg,.hoops,.rooms>a').forEach(e=>{io.observe(e);out.observe(e)});
 const ph=new IntersectionObserver(([e])=>{if(e.isIntersecting){ph.disconnect();document.querySelectorAll('.row img').forEach(i=>i.loading='eager')}},{rootMargin:'250% 0px'});ph.observe(document.querySelector('.frames'))}
 /* 영상: 보이면 소리 없이 제목까지, 누르면 처음부터 소리와 함께 */
 {const v=$('movie'),b=$('play');let full=false,held=false;
@@ -384,15 +385,13 @@ else if(!v.paused&&!document.fullscreenElement){held=full;v.pause()}},{threshold
 const Jf=Math.PI,Yf=2*Jf;function Xf(e=94){return()=>(e=Math.imul(1664525,e)+1013904223>>>0)/4294967296}{let e=t.getContext(`2d`),n=Xf();e.translate(320,190),e.globalCompositeOperation=`lighter`;let r=(t,n=0,r=0)=>{e.beginPath(),e.arc(n,r,t,0,Yf),e.stroke()},i=(t,n,r=0,i=0)=>{let a=e.createRadialGradient(r,i,0,r,i,t);a.addColorStop(0,n),a.addColorStop(1,`transparent`),e.fillStyle=a,e.fillRect(r-t,i-t,2*t,2*t)};i(190,`#004673`),i(125,`#0b4389`),i(83,`#200990`,30,30);for(let t=0;t<170;t++){let n=t*Yf/170;e.save(),e.rotate(n),e.fillStyle=t%5==0?`#56e4ffb0`:`#41c9ff70`,e.fillRect(157,0,t%5==0?8:3,1.6),e.restore()}e.strokeStyle=`#159ec375`,e.lineWidth=1,r(149),r(178);for(let t=0;t<700;t++){let t=n()*640-320,r=n()*340-170;e.fillStyle=`rgba(75,192,255,`+n()*.58+`)`,e.fillRect(t,r,2,2)}for(let t=0;t<105;t++){let n=t/105*Jf,r=Math.sin(n*5.7);e.beginPath();for(let t=0;t<=310;t++){let i=Yf*t/310,a=103+9*Math.sin(4*i+n*6)+6*Math.sin(2*i-n*8)+7*Math.sin(3*i+n),o=a*Math.cos(i),s=a*Math.sin(i)*(.69+.29*r);e.lineTo(o*Math.cos(n)-s*Math.sin(n),o*Math.sin(n)+s*Math.cos(n))}e.strokeStyle=t%3?`#13caff36`:`#707aff38`,e.lineWidth=1.35,e.stroke()}for(let t=0;t<7800;t++){let t=n()*Yf,r=107+Math.cos(3*t)*8+(n()+n()-1)*43,i=r*Math.cos(t),a=r*Math.sin(t);e.fillStyle=`rgba(76,206,255,`+(.1+n()*.75)+`)`,e.fillRect(i,a,1+n(),1+n())}i(32,`#65dfff`,-72,-76),i(27,`#4fdfff`,75,69),i(59,`#0253b4`),e.strokeStyle=`#50dbffa0`,r(34),r(30);for(let t=-3;t<=3;t++){let n=[34,20,13,6][Math.abs(t)];e.fillStyle=`#d1ffff`,e.fillRect(t*6-1.5,-n/2,3,n)}}
 const tp=e=>e*e*(3-2*e);
 function np(e){let t=.455,n=.49,r=t,i=0,a=1;if(e>=5&&e<=12){let t=2*Math.PI*(e-5)/7;a=Math.cos(t),n+=.397*Math.sin(t),r=.4+.32*a-.092*Math.sin(t),i=.48+.215*a}else if(e>=2&&e<14.5){let a=e<5,o=tp(a?(e-2)/3:(14.5-e)/2.5);r+=(.72-t)*o,n+=(a?-.092:.092)*Math.sin(o*Math.PI),i=.695*o+.28*Math.sin(o*Math.PI)}return{transform:`translate(${100*(n-.49)/.43}%, ${100*(r-.3425)/.645}%) scale(${i})`,opacity:Math.min(1,i*4)*(.89+.11*a),zIndex:a<0?1:3}}
-const trace=box.querySelector('.orb-launch');for(let i=0;i<16;i++){const s=document.createElement('span');s.className='orbit-trace';s.innerHTML=`<span style="opacity:${(1-i/16)*.86};scale:${1-i/16}"></span>`;trace.before(s)}
+const trace=box.querySelector('.orb-launch');const N=matchMedia('(max-width:1000px),(pointer:coarse)').matches?6:16,gap=N<16?70:29;for(let i=0;i<N;i++){const s=document.createElement('span');s.className='orbit-trace';s.innerHTML=`<span style="opacity:${(1-i/N)*.86};scale:${1-i/N}"></span>`;trace.before(s)}
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){const o={duration:15000,iterations:Infinity},k=Array.from({length:181},(_,i)=>np(i/12)),A=[trace.animate(k,o)];
- box.querySelectorAll('.orbit-trace').forEach((e,i)=>A.push(e.animate(k,{...o,delay:(i+1)*29})));
+ box.querySelectorAll('.orbit-trace').forEach((e,i)=>A.push(e.animate(k,{...o,delay:(i+1)*gap})));
  const set=on=>box.getAnimations({subtree:true}).forEach(a=>on?a.play():a.pause());set(false);
- /* 구체가 막 나타나는 순간부터 시작한다. 화면에 들어온 뒤 3초는 내리는 중에도 움직인다 */
+ /* 구체가 막 나타나는 순간부터 시작한다 */
  box.getAnimations({subtree:true}).forEach(a=>a.currentTime=2600);
- let near=false,fresh=0,late=0;const hold=()=>{clearTimeout(late);if(near&&moving)A.forEach(a=>a.pause())};
- new IntersectionObserver(([e])=>{near=e.isIntersecting;clearTimeout(late);if(near){fresh=performance.now()+3000;late=setTimeout(hold,3000)}set(near)}).observe(box);
- onMove.push(v=>{if(!near)return;if(!v)A.forEach(a=>a.play());else if(performance.now()>fresh)hold()})}}
+ new IntersectionObserver(([e])=>set(e.isIntersecting)).observe(box);}}
 /* PM 오피스: 실무자 배치 → 회사 출근 → 긴급 미션 → 직무별 협업 → 보고서 제출 */
 {const t=$('team'),P=[...t.querySelectorAll('.wk')],st=t.querySelector('.st'),cur=t.querySelector('.cur'),say=t.querySelector('.say'),name=t.querySelector('.step b'),dots=[...t.querySelectorAll('.step i')];
 const at=P.map(p=>['--x','--y'].map(v=>+p.style.getPropertyValue(v)));
@@ -417,7 +416,7 @@ S.push([()=>cur.classList.remove('on'),700],
 let k=0,timer=0,on=false;
 const show=()=>{const [f,d]=S[k];f();t.dataset.k=k;k=(k+1)%S.length;timer=setTimeout(show,d)};
 if(matchMedia('(prefers-reduced-motion:reduce)').matches){P.forEach(p=>p.classList.add('up1','in'));t.classList.add('team-in','mission');pos(st,50,88);label(2,'긴급 미션')}
-else new IntersectionObserver(([e])=>{t.classList.toggle('run',e.isIntersecting);if(e.isIntersecting&&!on){on=true;show()}else if(!e.isIntersecting&&on){on=false;clearTimeout(timer)}}).observe(t)}
+else new IntersectionObserver(([e])=>{const v=e.intersectionRatio>.29;t.classList.toggle('run',v);if(v&&!on){on=true;show()}else if(!v&&on){on=false;clearTimeout(timer)}},{threshold:[0,.3]}).observe(t)}
 
 /* 온보딩 게임: 실제 문제로 도는 한 판 */
 {const s=$('sim'),q=s.querySelector('.q'),o=[...s.querySelectorAll('.o')],g=s.querySelector('.gauge b'),bar=s.querySelector('.gauge i');
@@ -430,7 +429,7 @@ const show=()=>{const [a,b,c]=T[i];
  if(step===3){s.className='sim open yes';o[c].classList.add('right');g.textContent=i+1;bar.style.width=(i+1)/3*100+'%'}
  const d=[1300,1500,450,2100][step];step=(step+1)%4;if(!step)i=(i+1)%3;timer=setTimeout(show,d)};
 if(matchMedia('(prefers-reduced-motion:reduce)').matches){q.textContent=T[0][0];o.forEach((e,n)=>e.textContent=T[0][1][n]);s.className='sim open yes';o[1].classList.add('right');g.textContent=1;bar.style.width='33%'}
-else new IntersectionObserver(([e])=>{if(e.isIntersecting&&!on){on=true;show()}else if(!e.isIntersecting&&on){on=false;clearTimeout(timer)}}).observe(s)}
+else new IntersectionObserver(([e])=>{const v=e.intersectionRatio>.29;if(v&&!on){on=true;show()}else if(!v&&on){on=false;clearTimeout(timer)}},{threshold:[0,.3]}).observe(s)}
 
 /* 커리큘럼 제안 요청: 메일 주소와 요청 양식을 각각 복사한다 */
 {const d=$('ask'),msg=$('askP'),bt=[...d.querySelectorAll('[data-copy]')];bt.forEach(b=>b.dataset.t=b.textContent);
