@@ -34,7 +34,7 @@ if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){window.dataLayer=windo
 </head>
 <body>
 <a class="skip" href="#method">본문으로 건너뛰기</a>
-<nav class="nav" id="nav" aria-label="주요 메뉴"><a class="logo" href="#top">JANGWORKS</a><div><a href="#method">연구 과정</a><a href="#field">강의 이력</a><a href="#rooms">교육 도구</a><a href="ax-training/">AX 교육설계</a></div><a class="btn" href="#contact">교육 의뢰하기</a></nav>
+<nav class="nav" id="nav" aria-label="주요 메뉴"><a class="logo" href="#top">JANGWORKS</a><div><a href="#method">연구 과정</a><a href="#field">강의 이력</a><a href="#rooms">교육 도구</a><a href="ax-training/">AX 교육설계</a></div><button type="button" class="share" id="share" aria-label="카카오톡으로 공유">공유</button><a class="btn" href="#contact">교육 의뢰하기</a></nav>
 
 <header class="hero" id="top">
   <div class="word" id="l"></div>
@@ -444,4 +444,5 @@ bt.forEach(b=>b.onclick=async()=>{const box=$(b.dataset.copy);let ok=true;
  try{await navigator.clipboard.writeText(box.textContent)}catch{getSelection().selectAllChildren(box);ok=document.execCommand('copy')}
  reset();b.textContent=ok?'복사했습니다':'글자를 길게 눌러 복사해 주세요';msg.textContent=b.textContent})}
 </script>
+<script src="share.js" defer></script>
 </body></html>
