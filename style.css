@@ -257,3 +257,22 @@ footer{display:flex;align-items:center;gap:24px;padding-block:44px;font-size:16p
 .ride{position:relative;overflow:hidden;align-self:stretch;aspect-ratio:16/9}.ride video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ride::before{content:"";position:absolute;z-index:1;inset:0 auto 0 0;width:9%;background:linear-gradient(90deg,#573ad2,#573ad200);transition:opacity .25s}.ride.go::before{opacity:0}
 .ride p{z-index:2;position:absolute;left:3.5%;top:9%;padding:.7em 1em .75em;border-radius:.9em .9em .9em 0;background:#fff;color:#2b2150;font-size:clamp(14px,1.35vw,26px);font-weight:800;letter-spacing:-.025em;line-height:1.35;white-space:nowrap;transform:scale(.7);transform-origin:0 100%;opacity:0;transition:transform .4s var(--e),opacity .15s}.ride p b{display:block;font-size:.72em;font-weight:700;color:#6a4be0}.ride.on p{opacity:1;transform:none}
 @media(max-width:599px){.town{grid-template-columns:1fr}.say4{padding:52px var(--x) 22px}.town h2{font-size:clamp(34px,10vw,52px)}.town .btn{width:100%;min-height:52px}.ride::before{inset:0 0 auto;width:auto;height:12%;background:linear-gradient(#573ad2,#573ad200)}.ride p{left:12px;top:10px;padding:.5em .75em .55em;font-size:14px}}
+
+/* 교육 문의와 외부 리소스 */
+.faq a.faq-mail,.faq a.faq-next{color:#074f91;font-weight:700;text-decoration:underline;text-underline-offset:.22em;overflow-wrap:anywhere}
+.faq a.faq-next{display:block;width:fit-content;padding:12px 0 6px}
+.rooms .enter{display:flex;align-items:center;justify-content:center;gap:.4em}
+.ask-form .in{gap:18px}
+.ask-form .write .btn{width:100%;white-space:normal;text-align:center}
+.ask-form .write p{font-size:14px}
+.ask-form .in section{min-width:0}
+.ask-form pre{font-size:16px;line-height:1.55;padding:10px 12px}
+.ask-form .btn:focus-visible,.faq a:focus-visible{outline:3px solid #2274bf;outline-offset:4px}
+#contact,#plan,#faq{scroll-margin-top:78px}
+@media(max-width:520px){
+  .contact .cta .btn{width:100%}
+  .ask-form .in{padding:18px;gap:16px}
+  .ask-form .btn{padding-inline:10px;font-size:15px;white-space:normal}
+  .ask-form pre{font-size:14px}
+  .ask-form .top{margin-bottom:0}
+}
