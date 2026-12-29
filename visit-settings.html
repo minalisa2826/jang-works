@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>장웍스 · 방문 통계 설정</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#132e46;font:16px/1.65 system-ui,sans-serif;word-break:keep-all}
+main{max-width:580px;margin:clamp(20px,9vh,120px) auto;padding:16px}article{background:white;padding:clamp(22px,5vw,40px);border-radius:20px;box-shadow:0 10px 48px #112e4610}
+h1{font-size:clamp(24px,5vw,30px);margin:8px 0 20px;letter-spacing:-1px}strong{color:#006b61}
+#state{font-size:17px;font-weight:700;background:#eff3f7;padding:14px;border-radius:10px}
+#state.on{color:#00574b;background:#e2f6ee}button{font:inherit;font-weight:700;padding:14px;border-radius:10px;width:100%;cursor:pointer;background:#123d63;color:white;border:none}
+button:disabled{opacity:.5;cursor:default}a{color:#125b90;text-underline-offset:4px}nav{display:flex;flex-wrap:wrap;gap:16px;margin-top:20px;font-size:15px}small{display:block;margin-top:20px;color:#47637c}p{margin:0 0 18px}
+</style></head><body><main><article><strong>장웍스</strong>
+<h1>내 방문 통계 설정</h1>
+<p role="status" id="state">설정 확인 중</p>
+<p>이 브라우저에서 홈과 AX 교육 페이지의 방문을 집계에서 제외할 수 있습니다. 다른 방문자에게는 영향을 주지 않습니다.</p>
+<button id="toggle" disabled>이 브라우저 방문 제외하기</button>
+<nav><a href="/">사이트 열기</a><a href="/?jw_check=1">이 탭에서만 점검하기</a></nav>
+<small>이미 열린 페이지에는 새로고침 후 적용됩니다. 브라우저의 사이트 데이터를 지우면 설정이 초기화됩니다. 이전 기록과 분석 동의 설정은 유지됩니다.</small>
+</article></main>
+<script>
+(() => {
+ const key='jw:exclude-visit:v1', state=document.getElementById('state'), button=document.getElementById('toggle');
+ let saved=false, tab=false;
+ function sync(){
+   try{
+     saved=localStorage.getItem(key)==='1';
+     tab=sessionStorage.getItem(key)==='1';
+     state.className=saved||tab?'on':'';
+     state.textContent=saved?'이 브라우저의 방문을 제외하고 있습니다.':tab?'이 탭에서만 방문을 제외하고 있습니다.':'방문 제외 설정이 꺼져 있습니다.';
+     button.textContent=saved?'이 브라우저의 방문 제외 해제':'이 브라우저 방문 제외하기';
+     button.disabled=false;
+   }catch{fail()}
+ }
+ function fail(){state.className='';state.textContent='브라우저의 사이트 저장소를 사용할 수 없습니다.';button.disabled=true}
+ button.onclick=()=>{
+   try{
+     if(saved)localStorage.removeItem(key);else localStorage.setItem(key,'1');
+     sessionStorage.removeItem(key);
+     sync();
+   }catch{fail()}
+ };
+ addEventListener('storage',sync);addEventListener('pageshow',sync);sync();
+})();
+</script></body></html>

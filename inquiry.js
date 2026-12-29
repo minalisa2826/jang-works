@@ -8,7 +8,7 @@
   const label = (isAx ? 'JW-AX' : 'JW-HOME') + (paid ? '-CPC' : '');
   // 분석 도구에 양식, 주소, 검색어, 사용자 식별값을 전달하지 않는다.
   function record(name, placement) {
-    if (location.hostname !== 'jang-works.vercel.app') return;
+    if (window.jwInternalVisit || location.hostname !== 'jang-works.vercel.app') return;
     const fields = {send_to:'G-KZ7PRWMQH8', contact_placement:placement, training_page:isAx?'ax':'home'};
     try {
       window.dataLayer = window.dataLayer || [];
