@@ -276,3 +276,6 @@ footer{display:flex;align-items:center;gap:24px;padding-block:44px;font-size:16p
   .ask-form pre{font-size:14px}
   .ask-form .top{margin-bottom:0}
 }
+/* 질문: 메인은 핵심 네 개, 나머지는 AX 교육설계 페이지 */
+.faq.few .qs>div>details:first-child{border-top:2px solid var(--navy)}.faq.few .more{margin-top:clamp(20px,1.9vw,34px)}
+@media(max-width:899px){.faq.few .qs{gap:0}.faq.few .qs>div+div>details:first-child{border-top:0}}

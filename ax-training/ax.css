@@ -53,4 +53,4 @@ html:has(.ax){scroll-padding-top:58px}
  .say2 p{line-height:1.6}.say2{position:relative;left:auto;bottom:auto;width:auto;margin-top:-4vw;padding:26px var(--x) 34px;background:var(--navy)}.ahero h1{font-size:min(9.2vw,44px)}.say2 .cta .btn{flex:1 1 100%}
  .acourse li{grid-template-columns:1fr}.aplan li{grid-template-columns:40px 1fr;align-items:start}.leaf{grid-column:2;justify-self:start;width:auto;min-width:150px;min-height:58px;margin-top:12px;padding:10px 26px 10px 18px}
 }
-@media(max-width:899px){.ax .faq .qs{gap:0}}
+@media(min-width:900px){.ax .faq .qs{grid-template-columns:repeat(3,1fr);gap:clamp(24px,3vw,60px)}}@media(max-width:899px){.ax .faq .qs{gap:32px}}
