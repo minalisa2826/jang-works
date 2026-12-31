@@ -376,7 +376,7 @@ if(!calm)setInterval(()=>{if(!live||moving&&open<=0)return;const r=Q.filter(a=>!
 let first=true;see(e=>{live=e.isIntersecting;fl.classList.toggle('live',live);kick();if(e.intersectionRatio>.14&&first&&!calm){first=false;start()}},{threshold:[0,.15]}).observe(fl)}
 /* 휴대폰: 강의 사진 두 줄과 교육기관 한 줄이 옆으로 돈다. 손으로 밀면 그만큼 움직인다 */
 {const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,phone=matchMedia('(max-width:599px)'),wide=matchMedia('(min-width:600px)');
-const belt=(el,speed,direction,mq=phone,cls='dup')=>{[...el.children].forEach(k=>{const c=k.cloneNode(true);c.classList.add(cls);c.setAttribute('aria-hidden','true');if(c.alt)c.alt='';c.querySelectorAll('img').forEach(i=>i.alt='');el.append(c)});
+const belt=(el,speed,direction,mq=phone,cls='dup')=>{[...el.children].forEach(k=>{const c=k.cloneNode(true);c.classList.add(cls);c.setAttribute('aria-hidden','true');el.append(c)});
  let an=null,half=1,dur=1,seen=false,held=null,over=false;const go=()=>an&&(seen&&held===null&&!over?an.play():an.pause());
  const set=()=>{an?.cancel();an=null;if(!mq.matches||calm)return;half=el.offsetWidth/2;dur=half/speed*1000;an=el.animate([{transform:'none'},{transform:'translateX(-50%)'}],{duration:dur,iterations:Infinity,direction});go()};
  set();mq.addEventListener('change',set);
