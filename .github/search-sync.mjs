@@ -91,7 +91,34 @@ async function google() {
       'official canonical:',status.googleCanonical===inspectionUrl);
   }
 }
+async function confirmSite() {
+  const credential=process.env.VERIFY_ONLY;
+  if(!credential || site!=='https://jang-works.vercel.app/') throw new Error('Missing approval target');
+  const siteRecord={type:'SITE',identifier:site};
+  const post=async (path,data)=> {
+    const r=await request('https://www.googleapis.com/siteVerification/v1/'+path,{
+      method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+credential},
+      body:JSON.stringify(data)
+    });
+    if(!r.ok) throw new Error('Site verification HTTP '+r.status);
+    return r.json();
+  };
+  const result=await post('token',{site:siteRecord,verificationMethod:'FILE'});
+  const fname=result.token;
+  if(!/^google[0-9a-f]{16}\.html$/.test(fname)) throw new Error('Unexpected confirmation file format');
+  if(!process.env.CONFIRM_FILE) {
+    console.log('Public HTML filename:',fname);
+    return;
+  }
+  if(fname!==process.env.CONFIRM_FILE || readFileSync(fname,'utf8').trim()!=='google-site-verification: '+fname)
+    throw new Error('Confirmation mismatch');
+  await verify(fname);
+  const record=await post('webResource?verificationMethod=FILE',{site:siteRecord});
+  if(record.site?.identifier!==site || record.site.type!=='SITE') throw new Error('Unexpected site');
+  console.log('Verified URL prefix',site);
+}
 const mode=process.argv[2];
-if(mode==='naver') await naver();
+if(mode==='confirm-site') await confirmSite();
+else if(mode==='naver') await naver();
 else if(mode==='google') await google();
 else throw new Error('Choose naver or google');
