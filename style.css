@@ -284,3 +284,22 @@ footer{display:flex;align-items:center;gap:24px;padding-block:44px;font-size:16p
 /* 질문: 메인은 핵심 네 개, 나머지는 AX 교육설계 페이지 */
 .faq.few .qs>div>details:first-child{border-top:2px solid var(--navy)}.faq.few .more{margin-top:clamp(20px,1.9vw,34px)}
 @media(max-width:899px){.faq.few .qs{gap:0}.faq.few .qs>div+div>details:first-child{border-top:0}}
+/* AI 직원: 360도 3D 오피스(office3d.js). 3D가 켜지면 평면 사무실은 자리와 계산만 남기고 보이지 않는다 */
+.floor.is3d{background:linear-gradient(#e9f0fb,#cbd8ee)}
+.floor.is3d>.obj,.floor.is3d>.ag{visibility:hidden}.floor.is3d>.obj *,.floor.is3d>.ag *{animation:none!important}
+.o3d{position:absolute;inset:0;z-index:400}.o3d canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}.o3d canvas.drag{cursor:grabbing}
+.o3d .ov{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.o3d .tag,.o3d .say,.o3d .out{position:absolute;left:0;top:0;white-space:nowrap;line-height:1.4;will-change:transform}
+.o3d .tag{padding:.08cqw .55cqw .08cqw .2cqw;border-radius:99px;background:#fff;color:var(--navy);font-size:max(10px,.95cqw);font-weight:800;box-shadow:0 1px 3px #00194126}
+.o3d .tag i{display:inline-grid;place-items:center;min-width:1.5em;height:1.5em;margin-right:.3em;border-radius:50%;color:#fff;font-style:normal;font-size:.82em}
+.o3d .tag span{font-weight:500;color:#51617c}.o3d .tag.boss{padding-left:.55cqw;background:var(--navy);color:#fff}.o3d .tag.boss span{color:#ffc84a}
+.o3d .say{z-index:3;display:none;padding:.45cqw .95cqw;border-radius:.9cqw;background:var(--navy);color:#fff;font-size:max(11px,1.15cqw);font-weight:700}
+.o3d .say.on{display:block}.o3d .say::after{content:"";position:absolute;left:50%;top:100%;margin-left:-.45cqw;border:.45cqw solid transparent;border-top-color:var(--navy);border-bottom:0}
+.o3d .say.ask{background:var(--sky);color:var(--navy)}.o3d .say.ask::after{border-top-color:var(--sky)}
+.o3d .say.boss{background:#ffc84a;color:var(--navy)}.o3d .say.boss::after{border-top-color:#ffc84a}
+.o3d .out{z-index:2;display:none;padding:.1cqw .6cqw;border-radius:.4cqw;background:#fff;color:var(--navy);font-size:max(10px,.9cqw);font-weight:700;box-shadow:0 1px 3px #00194126}
+.o3d .out.on{display:block}.o3d .out.now{background:var(--sky)}
+.o3d .tip,.o3d .turn{position:absolute;bottom:1.2cqw;font-size:max(11px,.95cqw);font-weight:700;border-radius:99px}
+.o3d .tip{left:1.2cqw;padding:.35cqw .9cqw;background:#ffffffd9;color:var(--navy);pointer-events:none;transition:opacity .4s}.o3d .tip.gone{opacity:0}
+.o3d .turn{right:1.2cqw;padding:.45cqw 1cqw;border:0;background:var(--navy);color:#fff;cursor:pointer;font-family:inherit}
+@media(max-width:599px){.floor.is3d{aspect-ratio:1/1.12}.o3d .tag span,.o3d .tag i{display:none}.o3d .tag{padding:1px 7px}.o3d .say{font-size:12px;padding:3px 9px}.o3d .tip,.o3d .turn{bottom:10px;font-size:11px}.o3d .tip{left:10px;padding:4px 10px}.o3d .turn{right:10px;padding:6px 12px}}
