@@ -34,7 +34,7 @@ export async function syncNaver({request,paths,pages,key,env=process.env,log=con
   const changed=new Set(git('diff','--name-only',base.head_sha,sha,'--',...paths).split('\n'));
   const urlList=pages.filter((_,i)=>changed.has(paths[i]));
   if(!urlList.length) return log('No new page notification needed.');
-  if(urlList.some(url=>!['https://jang-works.vercel.app/','https://jang-works.vercel.app/ax-training/'].includes(url)))
+  if(urlList.some(url=>!['https://jang-works.vercel.app/','https://jang-works.vercel.app/ax-training/','https://jang-works.vercel.app/education-cases/'].includes(url)))
     throw new Error('Unexpected notification target');
   log('Naver changed URLs',urlList.join(' '));
   const r=await request(endpoint,{

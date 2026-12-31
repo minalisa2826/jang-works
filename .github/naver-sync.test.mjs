@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { syncNaver } from './naver-sync.mjs';
 
-const paths=['index.html','ax-training/index.html'];
-const pages=['https://jang-works.vercel.app/','https://jang-works.vercel.app/ax-training/'];
+const paths=['index.html','ax-training/index.html','education-cases/index.html'];
+const pages=['https://jang-works.vercel.app/','https://jang-works.vercel.app/ax-training/','https://jang-works.vercel.app/education-cases/'];
 function fixture(diff='',status=200) {
   const posts=[];
   const env={GITHUB_SHA:'a'.repeat(40),GITHUB_RUN_ID:'3',ACTIONS_READ_TOKEN:'mock'};
@@ -33,6 +33,10 @@ function fixture(diff='',status=200) {
 test('replay a missed change from the last successful Naver job, ignoring Google status',async()=>{
   const t=fixture(paths[1]); await t.go();
   assert.deepEqual(t.posts,[{host:'jang-works.vercel.app',key:'mock',urlList:[pages[1]]}]);
+});
+test('notify the new education page once with a clean public URL',async()=>{
+  const t=fixture(paths[2]); await t.go();
+  assert.deepEqual(t.posts,[{host:'jang-works.vercel.app',key:'mock',urlList:[pages[2]]}]);
 });
 test('skip unchanged pages',async()=>{
   const t=fixture(); await t.go(); assert.equal(t.posts.length,0);

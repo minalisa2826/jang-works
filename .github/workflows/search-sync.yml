@@ -5,8 +5,11 @@ on:
     paths:
       - index.html
       - ax-training/index.html
+      - education-cases/index.html
+      - education-cases/cases.css
       - sitemap.xml
       - robots.txt
+      - favicon.ico
       - 'naver*.html'
       - '24961b29af060e5746f2692eaa01aad3.txt'
       - .github/naver-sync.mjs
