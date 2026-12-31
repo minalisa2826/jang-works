@@ -40,9 +40,7 @@ async function naver() {
   await Promise.all([...paths,'robots.txt','sitemap.xml',key+'.txt'].map(verify));
   if(readFileSync(key+'.txt','utf8').trim()!==key) throw new Error('IndexNow verification mismatch');
   console.log('Public site and IndexNow verification passed.');
-  // Notify once for the homepage update immediately preceding installation.
-  const initial = pushed && before==='06a831be2456cc046a0fbe0eeef12c2367eead90';
-  const urlList = pages.filter((url,i)=>changes.has(paths[i]) || (initial && i===0));
+  const urlList = pages.filter((_,i)=>changes.has(paths[i]));
   if(!urlList.length || attempt!=='1') return console.log('No new page notification needed.');
   const r = await request('https://searchadvisor.naver.com/indexnow',{
     method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},
@@ -58,18 +56,15 @@ async function google() {
   const headers={Authorization:'Bearer '+token,'Content-Type':'application/json'};
   const api='https://www.googleapis.com/webmasters/v3/sites/'+encodeURIComponent(site);
   const mapApi=api+'/sitemaps/'+encodeURIComponent(sitemap);
-  let check=await request(api,{headers});
-  // One-time setup: list the existing URL-prefix property in this account.
-  // This is not ownership verification and does not grant any permissions.
-  if(check.status===404 && pushed && before==='1e1217e1e843ccc85357e0d4b7865d1ab9ad52cf' && attempt==='1') {
-    const add=await request(api,{headers,method:'PUT'});
-    if(!add.ok) throw new Error('Search Console site registration HTTP '+add.status);
-    check=await request(api,{headers});
-  }
+  const check=await request(api,{headers});
   if(!check.ok) throw new Error('Search Console property access HTTP '+check.status);
   const {permissionLevel}=await check.json();
+  if(permissionLevel==='siteUnverifiedUser') {
+    console.log('::warning::Search Console permission pending. No URL inspection or sitemap submission performed.');
+    return;
+  }
   if(!['siteFullUser','siteOwner','siteRestrictedUser'].includes(permissionLevel))
-    throw new Error('Search Console property permission pending');
+    throw new Error('Unknown Search Console permission');
   console.log('Search Console property access verified.');
   const current=await request(mapApi,{headers});
   if(!current.ok && current.status!==404) throw new Error('Sitemap read HTTP '+current.status);
@@ -83,7 +78,8 @@ async function google() {
     const result=await request(mapApi,{method:'PUT',headers});
     if(!result.ok) throw new Error('Sitemap submit HTTP '+result.status);
     console.log('Sitemap submission accepted.');
-  } else console.log('Sitemap already registered. No resubmission needed.');
+  } else if(missing) console.log('::warning::Sitemap missing. Read-only account.');
+  else console.log('Sitemap already registered. No resubmission needed.');
   for (const inspectionUrl of pages) {
     const response=await request('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect',{
       method:'POST',headers,body:JSON.stringify({siteUrl:site,inspectionUrl,languageCode:'ko-KR'})
