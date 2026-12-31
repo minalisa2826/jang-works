@@ -22,7 +22,7 @@ async function verify(path) {
     try {
       const r = await request(url);
       if (r.ok && normalize(await r.text())===expected) {
-        if(path.endsWith('.html') && (/noindex/i.test(r.headers.get('x-robots-tag')||'') ||
+        if(paths.includes(path) && (/noindex/i.test(r.headers.get('x-robots-tag')||'') ||
            /<meta[^>]+name=["'](?:robots|googlebot|yeti)["'][^>]*noindex/i.test(expected) ||
            !expected.includes('rel="canonical" href="'+url.split('?')[0]+'"'))) break;
         if(path==='sitemap.xml' && !pages.every(p=>expected.includes('<loc>'+p+'</loc>'))) break;
@@ -56,9 +56,17 @@ async function google() {
   const headers={Authorization:'Bearer '+token,'Content-Type':'application/json'};
   const api='https://www.googleapis.com/webmasters/v3/sites/'+encodeURIComponent(site);
   const mapApi=api+'/sitemaps/'+encodeURIComponent(sitemap);
-  const check=await request(api,{headers});
-  if(!check.ok) throw new Error('Search Console property access HTTP '+check.status);
-  const {permissionLevel}=await check.json();
+  const smoke=pushed && attempt==='1' && before==='8f5114f2f51c56c9ac3de3370da3d8b4b5b76dc4';
+  let permissionLevel;
+  for(let i=0;i<6;i++) {
+    const check=await request(api,{headers});
+    if(!check.ok) throw new Error('Search Console property access HTTP '+check.status);
+    permissionLevel=(await check.json()).permissionLevel;
+    if(!smoke || permissionLevel==='siteOwner') break;
+    await delay(5000);
+  }
+  console.log('Google site permission',permissionLevel);
+  if(smoke && permissionLevel!=='siteOwner') throw new Error('Owner status not confirmed');
   if(permissionLevel==='siteUnverifiedUser') {
     console.log('::warning::Search Console permission pending. No URL inspection or sitemap submission performed.');
     return;
@@ -72,12 +80,15 @@ async function google() {
   const info=missing?{}:await current.json();
   const last=Date.parse(info.lastSubmitted);
   const changedAt=Number(execFileSync('git',['log','-1','--format=%ct','--','sitemap.xml'],{encoding:'utf8'}))*1000;
-  if((missing || (!info.isPending && last<changedAt && Date.now()-last>86400000))
+  if((smoke || missing || (!info.isPending && last<changedAt && Date.now()-last>86400000))
      && permissionLevel!=='siteRestrictedUser') {
     await verify('sitemap.xml');
     const result=await request(mapApi,{method:'PUT',headers});
     if(!result.ok) throw new Error('Sitemap submit HTTP '+result.status);
-    console.log('Sitemap submission accepted.');
+    console.log('Sitemap submission accepted.',result.status);
+    const reread=await request(mapApi,{headers});
+    if(!reread.ok || (await reread.json()).path!==sitemap) throw new Error('Sitemap readback failed');
+    console.log('Sitemap readback confirmed.');
   } else if(missing) console.log('::warning::Sitemap missing. Read-only account.');
   else console.log('Sitemap already registered. No resubmission needed.');
   for (const inspectionUrl of pages) {
