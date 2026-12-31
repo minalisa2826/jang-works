@@ -299,10 +299,10 @@ footer{display:flex;align-items:center;gap:24px;padding-block:44px;font-size:16p
 .o3d .say::after{content:"";position:absolute;left:50%;top:100%;margin-left:-.5cqw;border:.5cqw solid transparent;border-top-color:#fff;border-bottom:0}
 .o3d .say.chat{padding:.3cqw .75cqw;background:#fbf3df;font-size:max(11px,.95cqw);font-weight:600;box-shadow:0 1px 0 #0d1b3e1f}.o3d .say.chat::after{border-top-color:#fbf3df}
 .o3d .say.boss{z-index:3;background:#0d1b3e;color:#f4d27c}.o3d .say.boss::after{border-top-color:#0d1b3e}
-.o3d .tip,.o3d .turn{position:absolute;bottom:1.2cqw;font-size:max(11px,.95cqw);font-weight:700;border-radius:99px}
-.o3d .tip{left:1.2cqw;padding:.35cqw .9cqw;background:#fbf3dfd9;color:#0d1b3e;pointer-events:none;transition:opacity .4s}.o3d .tip.gone{opacity:0}
-.o3d .turn{right:1.2cqw;padding:.45cqw 1cqw;border:0;background:#0d1b3e;color:#fbf3df;cursor:pointer;font-family:inherit}
-@media(max-width:599px){.floor.is3d{aspect-ratio:1/1.05}.o3d .say{font-size:12px;padding:4px 10px;border-radius:9px;max-width:78%}.o3d .say::after{border-width:5px;margin-left:-5px}.o3d .tip,.o3d .turn{bottom:10px;font-size:11px}.o3d .tip{left:10px;padding:4px 10px}.o3d .turn{right:10px;padding:6px 12px}}
+.o3d .tip{position:absolute;left:1.2cqw;bottom:1.2cqw;padding:.35cqw .9cqw;border-radius:99px;background:#fbf3dfd9;color:#0d1b3e;font-size:max(11px,.95cqw);font-weight:700;pointer-events:none;transition:opacity .4s}.o3d .tip.gone{opacity:0}
+.o3d .ctl{position:absolute;right:1.2cqw;bottom:1.2cqw;display:flex;gap:.5cqw}
+.o3d .ctl button{min-width:2.6em;padding:.45cqw .9cqw;border:0;border-radius:99px;background:#0d1b3e;color:#fbf3df;font:700 max(12px,1cqw)/1.3 inherit;font-family:inherit;cursor:pointer}.o3d .ctl button:hover{background:#17295a}
+@media(max-width:599px){.floor.is3d{aspect-ratio:1/1.05}.o3d .say{font-size:12px;padding:4px 10px;border-radius:9px;max-width:78%}.o3d .say::after{border-width:5px;margin-left:-5px}.o3d .tip{left:10px;bottom:52px;padding:4px 10px;font-size:11px}.o3d .ctl{right:10px;bottom:10px;gap:6px}.o3d .ctl button{min-width:40px;padding:9px 12px;font-size:13px}}
 
 /* 작은 화면에서도 공유와 교육 문의를 화면 안에 둔다. */
 @media(min-width:600px) and (max-width:760px){

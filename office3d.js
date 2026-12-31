@@ -27,8 +27,10 @@ var COARSE=matchMedia('(pointer:coarse)').matches;
 var phone=matchMedia('(max-width:599px)');
 
 layer=document.createElement('div');layer.className='o3d';
-layer.innerHTML='<canvas></canvas><div class="ov"></div><span class="tip">좌우로 끌면 사무실이 돌아요</span><button type="button" class="turn" tabindex="-1">↻ 90°</button>';
-var canvas=layer.firstChild,ov=layer.children[1],tip=layer.children[2],turnBtn=layer.children[3];
+layer.innerHTML='<canvas></canvas><div class="ov"></div><span class="tip">끌면 360° 회전 · ＋/－로 확대</span>'
+  +'<div class="ctl"><button type="button" class="zin" tabindex="-1" title="확대">＋</button><button type="button" class="zout" tabindex="-1" title="축소">－</button>'
+  +'<button type="button" class="turn" tabindex="-1">↻ 90°</button><button type="button" class="home" tabindex="-1">처음</button></div>';
+var canvas=layer.firstChild,ov=layer.children[1],tip=layer.children[2],turnBtn=layer.querySelector('.turn');
 var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,COARSE?1.5:2));
 renderer.outputEncoding=THREE.sRGBEncoding;
@@ -408,29 +410,58 @@ O.there=function(a){return new Promise(function(res){
   var done=false,f=function(){if(!done){done=true;res()}};A.waiters.push(f);setTimeout(f,6000)})};
 
 /* ---------- 카메라: 좌우로 끌면 한 바퀴. 가만두면 천천히 돈다 ---------- */
-var HOME=.78,view={az:HOME,pol:.98,dist:30,tAz:HOME,tPol:.98};
-var TARGET=new THREE.Vector3(0,.2,0),tmp=new THREE.Vector3();
+/* zoom: 1이면 방 전체가 딱 들어오는 거리. 작을수록 가까이. 확대하면 보던 지점 쪽으로 다가간다 */
+var HOME=.78,ZMIN=.32,ZMAX=1.4,view={az:HOME,pol:.98,dist:30,tAz:HOME,tPol:.98,zoom:1,tZoom:1,tx:0,tz:0};
+var CENTER=new THREE.Vector3(0,.2,0),TARGET=CENTER.clone(),tmp=new THREE.Vector3(),ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),hit=new THREE.Vector3(),GROUND=new THREE.Plane(new THREE.Vector3(0,1,0),-.7);
 var CORNERS=[];[-1,1].forEach(function(a){[-1,1].forEach(function(b){[0,1].forEach(function(c){CORNERS.push([a*(W/2+T+.4),c?2.3:-.55,b*(D/2+T+.4)])})})});
 function fitDist(az,pol){
   var sp=Math.sin(pol),cp=Math.cos(pol),dx=sp*Math.sin(az),dy=cp,dz=sp*Math.cos(az);
   var rx=Math.cos(az),rz=-Math.sin(az),ux=-cp*Math.sin(az),uy=sp,uz=-cp*Math.cos(az);
   var tv=Math.tan(camera.fov*Math.PI/360),th=tv*camera.aspect,need=0;
-  CORNERS.forEach(function(c){var x=c[0]-TARGET.x,y=c[1]-TARGET.y,z=c[2]-TARGET.z;
+  CORNERS.forEach(function(c){var x=c[0]-CENTER.x,y=c[1]-CENTER.y,z=c[2]-CENTER.z;
     var along=x*dx+y*dy+z*dz,r=Math.abs(x*rx+z*rz),u=Math.abs(x*ux+y*uy+z*uz);
     need=Math.max(need,along+r/th,along+u/tv)});
   return need*1.02;
 }
 var w=1,h=1;
-function resize(){w=layer.clientWidth||1;h=layer.clientHeight||1;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();view.dist=fitDist(view.az,view.pol)}
+function resize(){w=layer.clientWidth||1;h=layer.clientHeight||1;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();view.dist=fitDist(view.az,view.pol)*view.zoom}
 new ResizeObserver(resize).observe(layer);resize();
-var drag=null,touched=false,lastTouch=-1e9;
-canvas.addEventListener('pointerdown',function(e){drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.pointerType};try{canvas.setPointerCapture(e.pointerId)}catch(_){}canvas.classList.add('drag');lastTouch=performance.now()});
-canvas.addEventListener('pointermove',function(e){if(!drag||drag.id!==e.pointerId)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;lastTouch=performance.now();
-  view.tAz-=dx*.007;if(drag.t!=='touch')view.tPol=Math.min(1.3,Math.max(.5,view.tPol-dy*.004));
-  if(!touched&&Math.abs(dx)>2){touched=true;tip.classList.add('gone')}});
-function up(){drag=null;canvas.classList.remove('drag');lastTouch=performance.now()}
+var pts=new Map(),pinch=null,touched=false,lastTouch=-1e9;
+function used(){lastTouch=performance.now();if(!touched){touched=true;tip.classList.add('gone')}}
+function clampTarget(){ /* 멀리서는 가운데를 보고, 가까이 갈수록 방 안 어디든 볼 수 있다 */
+  var k=Math.max(0,Math.min(1,(1-view.tZoom)/.45));
+  view.tx=Math.max(-W/2*k,Math.min(W/2*k,view.tx));view.tz=Math.max(-D/2*k,Math.min(D/2*k,view.tz))}
+function zoomBy(f,cx,cy){
+  var z0=view.tZoom,z1=Math.max(ZMIN,Math.min(ZMAX,z0*f));if(z1===z0)return;
+  if(cx!==undefined){var r=canvas.getBoundingClientRect();ndc.set((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height*2-1));ray.setFromCamera(ndc,camera);
+    if(ray.ray.intersectPlane(GROUND,hit)){var q=z1/z0;view.tx=hit.x+(view.tx-hit.x)*q;view.tz=hit.z+(view.tz-hit.z)*q}}
+  view.tZoom=z1;clampTarget();used();
+}
+function panBy(dx,dy){ /* 화면에서 끈 만큼 바닥을 민다 */
+  var u=view.dist*Math.tan(camera.fov*Math.PI/360)*2/h,ca=Math.cos(view.az),sa=Math.sin(view.az),fy=dy/Math.max(.35,Math.cos(view.pol));
+  view.tx-=(dx*ca+fy*sa)*u;view.tz-=(-dx*sa+fy*ca)*u;clampTarget()}
+canvas.addEventListener('pointerdown',function(e){pts.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.pointerType,b:e.button,s:e.shiftKey});try{canvas.setPointerCapture(e.pointerId)}catch(_){}canvas.classList.add('drag');lastTouch=performance.now();
+  if(pts.size===2){var v=Array.from(pts.values());pinch={d:Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y),x:(v[0].x+v[1].x)/2,y:(v[0].y+v[1].y)/2}}});
+canvas.addEventListener('pointermove',function(e){var p=pts.get(e.pointerId);if(!p)return;var dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;lastTouch=performance.now();
+  if(pts.size===1){
+    if(p.b===2||p.s){panBy(dx,dy);used()} /* 오른쪽 버튼이나 Shift로 끌면 화면 이동 */
+    else{view.tAz-=dx*.007;if(p.t!=='touch')view.tPol=Math.min(1.3,Math.max(.45,view.tPol-dy*.004));if(Math.abs(dx)>2)used()}
+  }else if(pts.size===2&&pinch){ /* 두 손가락: 벌리면 확대, 같이 밀면 화면 이동 */
+    var v=Array.from(pts.values()),d=Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y),mx=(v[0].x+v[1].x)/2,my=(v[0].y+v[1].y)/2;
+    if(pinch.d>0&&d>0)zoomBy(pinch.d/d,mx,my);panBy(mx-pinch.x,my-pinch.y);pinch={d:d,x:mx,y:my}}});
+function up(e){pts.delete(e.pointerId);pinch=null;if(!pts.size)canvas.classList.remove('drag');lastTouch=performance.now()}
 canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
-turnBtn.addEventListener('click',function(){view.tAz+=Math.PI/2;touched=true;tip.classList.add('gone');lastTouch=performance.now()});
+canvas.addEventListener('contextmenu',function(e){e.preventDefault()});
+/* 휠은 페이지 스크롤이 먼저다. Ctrl(⌘)을 누르거나 트랙패드를 벌릴 때만 확대한다 */
+var tipTimer=0;
+canvas.addEventListener('wheel',function(e){
+  if(e.ctrlKey||e.metaKey){e.preventDefault();zoomBy(Math.exp(e.deltaY*.012),e.clientX,e.clientY);return}
+  tip.textContent='Ctrl + 휠, 또는 ＋/－로 확대';tip.classList.remove('gone');clearTimeout(tipTimer);tipTimer=setTimeout(function(){tip.classList.add('gone')},1800)},{passive:false});
+canvas.addEventListener('dblclick',function(e){zoomBy(view.tZoom>.6?.55:1/view.tZoom,e.clientX,e.clientY)});
+layer.querySelector('.zin').addEventListener('click',function(){zoomBy(.72)});
+layer.querySelector('.zout').addEventListener('click',function(){zoomBy(1/.72)});
+layer.querySelector('.home').addEventListener('click',function(){view.tAz=HOME+Math.round((view.tAz-HOME)/(Math.PI*2))*Math.PI*2;view.tPol=.98;view.tZoom=1;view.tx=view.tz=0;used()});
+turnBtn.addEventListener('click',function(){view.tAz+=Math.PI/2;used()});
 
 /* ---------- 매 프레임 ---------- */
 var logEl=document.getElementById('log'),RUN=6.6,STROLL=2.4;
@@ -438,6 +469,8 @@ function has(e,c){return e.classList.contains(c)}
 function lerpAng(a,b,k){var d=Math.atan2(Math.sin(b-a),Math.cos(b-a));return a+d*k}
 function place(elm,x,y,z){
   tmp.set(x,y,z).project(camera);
+  var out=tmp.z>1||Math.abs(tmp.x)>1.05||tmp.y>1.25||tmp.y<-1.05; /* 확대해서 화면 밖으로 나간 직원의 말풍선은 숨긴다 */
+  elm.style.visibility=out?'hidden':'';if(out)return;
   var sx=(tmp.x*.5+.5)*w,sy=(-tmp.y*.5+.5)*h,half=elm.offsetWidth/2+4;
   sx=Math.max(half,Math.min(w-half,sx));sy=Math.max(elm.offsetHeight+6,sy);
   elm.style.transform='translate('+sx.toFixed(1)+'px,'+sy.toFixed(1)+'px) translate(-50%,-100%)';
@@ -534,9 +567,10 @@ function loop(id,now){
 }
 function draw(now){
   var t=now/1000,dt=Math.min(.05,last?t-last:.016);last=t;
-  if(!drag&&now-lastTouch>2500)view.tAz+=dt*.09;
+  if(!pts.size&&now-lastTouch>2500&&view.tZoom>.95)view.tAz+=dt*.09; /* 확대해서 보는 동안은 저절로 돌지 않는다 */
   var k=1-Math.pow(.002,dt);view.az+=(view.tAz-view.az)*k;view.pol+=(view.tPol-view.pol)*k;
-  view.dist+=(fitDist(view.az,view.pol)-view.dist)*(1-Math.pow(.01,dt));
+  view.zoom+=(view.tZoom-view.zoom)*k;TARGET.x+=(view.tx-TARGET.x)*k;TARGET.z+=(view.tz-TARGET.z)*k;
+  view.dist+=(fitDist(view.az,view.pol)*view.zoom-view.dist)*(1-Math.pow(.01,dt));
   var sp=Math.sin(view.pol),az=view.az;
   camera.position.set(TARGET.x+view.dist*sp*Math.sin(az),TARGET.y+view.dist*Math.cos(view.pol),TARGET.z+view.dist*sp*Math.cos(az));
   camera.lookAt(TARGET);camera.updateMatrixWorld();
