@@ -1,0 +1,63 @@
+name: Jangworks search sync
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - ax-training/index.html
+      - sitemap.xml
+      - robots.txt
+      - .github/workflows/search-sync.yml
+      - .github/search-sync.mjs
+  schedule:
+    - cron: '37 23 * * *' # 08:37 Asia/Seoul
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: jangworks-search-sync
+  cancel-in-progress: false
+
+jobs:
+  naver:
+    if: github.repository == 'minalisa2826/jang-works' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check deployment and notify Naver only about changed pages
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: node .github/search-sync.mjs naver
+  google:
+    if: github.repository == 'minalisa2826/jang-works' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Get a short-lived Search Console token
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        id: search
+        with:
+          workload_identity_provider: projects/575695912185/locations/global/workloadIdentityPools/jangworks-seo/providers/github
+          service_account: jangworks-gsc@jangworks-search.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/webmasters
+          access_token_lifetime: 600s
+          create_credentials_file: false
+          export_environment_variables: false
+      - name: Inspect indexed versions and maintain sitemap
+        env:
+          BEFORE: ${{ github.event.before }}
+          GSC_ACCESS_TOKEN: ${{ steps.search.outputs.access_token }}
+        run: node .github/search-sync.mjs google
