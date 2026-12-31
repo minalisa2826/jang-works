@@ -375,13 +375,14 @@ function station(x,z,rot,id,look,chairColor){
     staff(d[0],{x:x,z:z,yaw:Math.atan2(-Math.cos(d[1]),-Math.sin(d[1])),seated:true,seatH:.5,out:arcOut(d[1])},d[2]);
   });
   staff('a0',{x:mc[0]+Math.cos(5.6)*1.75,z:mc[1]+Math.sin(5.6)*1.75,yaw:Math.atan2(-Math.cos(5.6),-Math.sin(5.6)),out:arcOut(5.6)},{skin:SK[2],hair:HR[3],shirt:0xC8A24A,style:'short',glasses:1});
-  staff('a10',{x:-6.95,z:3.3,yaw:Math.PI/2,seated:true,seatH:.46,desk:true,out:[[-6.15,2.75],[-6.1,2.25]]},{skin:SK[4],hair:HR[3],shirt:0xFDF8EA,style:'curly'});
-  /* 보관: 자료를 들고 통로를 돈다 */
-  var wk=staff('a12',{x:-6.1,z:0,yaw:0,loop:true},{skin:SK[0],hair:HR[1],shirt:0x6FB7A8,style:'beret'});if(wk)wk.s=loopS(-6.1,0);
+  var sf=staff('a10',{x:-6.95,z:3.3,yaw:Math.PI/2,seated:true,seatH:.46,desk:true,out:[[-6.15,2.75],[-6.1,2.25]]},{skin:SK[4],hair:HR[3],shirt:0xFDF8EA,style:'curly'});
+  if(sf){var lap=new THREE.Group();lap.position.set(0,.09,.34);sf.p.hip.add(lap);rbox(.44,.03,.3,.012,M(0xE6E9F2),0,0,0,lap);var lid=rbox(.44,.3,.025,.012,M(NAVY),0,.15,.16,lap);lid.rotation.x=.25;sf.lap=lap}
+  /* 보관: 책장 앞에서 자료를 꽂고 정리한다 */
+  staff('a12',{x:-6.95,z:-3.7,yaw:-Math.PI/2,shelf:true,out:[[-6.45,-3.72],[-6.1,-3.75]]},{skin:SK[0],hair:HR[1],shirt:0x6FB7A8,style:'beret'});
 })();
 /* 대표: 홈페이지 첫 화면의 장민아 강사 모습(검은 웨이브 단발, 베이지 재킷, 흰 이너, 팔짱). 촬영 코너 스크린 앞 */
 var me=actor(O.me,{x:4.4,z:-4.3,yaw:.22,out:[[3.1,-3.55],[2.2,-3.75]]},{shirt:0xD9C4A9,lapel:0xC9B193,pants:0xD2BC9F,hair:0x17151C,style:'wavy',blazer:1,scale:1.12,skin:0xFFDFC8},true);
-var POI=[{pt:[-6.1,-1.2],look:[-7.5,-1.2]},{pt:[-6.1,-3.5],look:[-7.7,-3.7]},{pt:[2.2,.6],look:[7.5,3.5]},{pt:[-2.2,2.25],look:[-2.2,5]},{pt:[.6,-3.75],look:[.6,-5.5]}];
+var POI=[{out:[[-6.82,-1.2],[-6.1,-1.2]],look:[-7.45,-1.2]},{out:[[6.9,1.6],[2.2,1.15]],look:[7.55,1.85]}];
 
 function visitOut(T){return T.home.loop?[T.pos.slice()]:T.home.out}
 function setRoute(A,destOut,final){
@@ -445,28 +446,29 @@ function place(elm,x,y,z){
 function nowJob(){var b=logEl.firstElementChild;if(!b||b.tagName!=='B'||has(b,'boss'))return null;return {nm:b.textContent,job:logEl.textContent.slice(b.textContent.length).trim()}}
 function esc(s){return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
 function free(A,job){return !A.boss&&!A.a.to&&!(job&&job.nm===A.a.nm)&&!A.a.b}
+function turnSoon(A,job){if(!job)return false;var i=O.Q.findIndex(function(q){return q.nm===job.nm}),j=O.Q.indexOf(A.a);return i>=0&&j>i&&j<=i+2}
 var nextChat=0,nextErrand=1500;
 function ambient(now,job){
   if(now>nextChat){nextChat=now+1500+Math.random()*700;
     var talking=actors.filter(function(A){return now<A.chatUntil}).length;
-    var c=actors.filter(function(A){return free(A,job)&&!A.path.length&&!A.home.loop&&now>A.chatUntil+2500&&now>A.reactUntil});
+    var c=actors.filter(function(A){return free(A,job)&&!A.path.length&&A.goal===null&&now>A.chatUntil+2500&&now>A.reactUntil});
     if(talking<2&&c.length){var A=c[Math.random()*c.length|0],L=CHAT[A.a.id]||[];if(L.length){A.chat=L[Math.random()*L.length|0];A.chatUntil=now+2600}}}
   if(now>nextErrand){nextErrand=now+1300+Math.random()*900;
     var busy=actors.filter(function(A){return A.errand}).length;
-    var c2=actors.filter(function(A){return free(A,job)&&!A.home.loop&&!A.errand&&!A.path.length&&A.goal===null});
+    var c2=actors.filter(function(A){return free(A,job)&&!turnSoon(A,job)&&!A.errand&&!A.path.length&&A.goal===null});
     if(busy<3&&c2.length){var B=c2[Math.random()*c2.length|0];
-      if(Math.random()<.45){var o=actors.filter(function(X){return X!==B&&!X.boss&&!X.home.loop&&!X.path.length&&!X.errand});if(o.length)B.errand=o[Math.random()*o.length|0]}
-      if(!B.errand)B.errand=POI[Math.random()*POI.length|0];B.errandLeave=0}}
+      if(Math.random()<.6){var o=actors.filter(function(X){return X!==B&&!X.boss&&!X.path.length&&!X.errand&&X.goal===null&&!X.a.to});if(o.length)B.errand=o[Math.random()*o.length|0]}
+      if(!B.errand){var free2=POI.filter(function(P){return !actors.some(function(X){return X.errand===P})});if(free2.length)B.errand=free2[Math.random()*free2.length|0]}B.errandLeave=0}}
 }
 function updateActor(A,t,dt,job,now){
   var a=A.a,p=A.p,e=a.el,boss=A.boss,H=A.home;
   var mine=!boss&&!!job&&job.nm===a.nm;
   /* 어디로 갈지: 이야기가 정한 상대가 먼저, 다음이 심부름, 없으면 제자리 */
-  if(A.errand&&(a.to||mine||(A.errandLeave&&now>A.errandLeave)))A.errand=null;
+  if(A.errand&&(a.to||mine||(A.errandLeave&&now>A.errandLeave)||(A.errand.p&&(A.errand.path.length||A.errand.goal!==null))))A.errand=null;
   var want=a.to?byModel.get(a.to)||null:A.errand;
   if(want!==A.goal){A.goal=want;
     if(want&&want.p){if(want.errand)want.errand=null;setRoute(A,visitOut(want))}
-    else if(want)setRoute(A,[want.pt]);
+    else if(want)setRoute(A,want.out);
     else if(H.loop){A.path=[];A.s=loopS(A.pos[0],A.pos[1]);A.arrived=true}
     else setRoute(A,H.out,[H.x,H.z]);}
   /* 이동 */
@@ -492,18 +494,20 @@ function updateActor(A,t,dt,job,now){
   p.hip.rotation.x=.22*mv*run;
   for(var i=0;i<2;i++){var sg=i?-1:1;p.thighs[i].rotation.x=-1.5708*s+sg*sw*.95*mv*run;p.knees[i].rotation.x=1.5708*s+Math.max(0,-sg*sw)*1.1*mv*run}
   var said=a.b?a.b.textContent:'',talking=!!said,carry=has(e,'carry'),asking=has(e,'asking'),act=has(e,'act');
-  var holding=carry||(A.errand&&!A.errand.p)||(H.loop&&A.goal===null);
+  var holding=carry||(A.errand&&!A.errand.p&&moving);
   var ax=[0,0],az=[-.2,.2];
   if(mv>.3){ax=[-.5-sw*.8*run,-.5+sw*.8*run]}
   else if(s>.5&&H.desk){var ty=mine||has(e,'work')?1:.55;ax=[-1.05+Math.sin(t*12+p.ph)*.1*ty,-1.05+Math.cos(t*11+p.ph)*.1*ty]}
   else if(s>.5){ax=[-.75+Math.sin(t*3+p.ph)*.3,-.6+Math.cos(t*2.6+p.ph)*.3]}
   else if(boss&&!talking&&!act&&atHome){ax=[-1.02,-.92];az=[1.05,-1.05]} /* 팔짱 */
+  else if(atHome&&H.shelf){ax=[-1.9+Math.sin(t*2.2)*.35,-1.3+Math.cos(t*1.7)*.3]} /* 책장에 자료를 꽂는다 */
+  else if(A.goal&&!A.goal.p&&!moving){ax=[-1.2+Math.sin(t*6)*.12,-1.2+Math.cos(t*5)*.12]} /* 복합기·정수기를 쓴다 */
   else if(talking||mine||act||A.chat&&now<A.chatUntil){ax=[-.3,-1.15+Math.sin(t*5+p.ph)*.3];az=[-.2,.5]}
   if(holding&&!(s>.5)){ax=[-1.05,-1.05];az=[.28,-.28]}
   if(asking){ax[1]=-2.75+Math.sin(t*9)*.22;az[1]=.2}
   var ka=1-Math.pow(.00002,dt);
   for(var j=0;j<2;j++){p.ax[j]+=(ax[j]-p.ax[j])*ka;p.az[j]+=(az[j]-p.az[j])*ka;p.arms[j].rotation.x=p.ax[j];p.arms[j].rotation.z=p.az[j]}
-  p.paper.visible=!!holding&&s<.5;p.mark.visible=has(e,'fixed');
+  p.paper.visible=!!holding&&s<.5;if(A.lap)A.lap.visible=s>.6;p.mark.visible=has(e,'fixed');
   p.head.rotation.z=Math.sin(t*2.1+p.ph)*.045;p.head.rotation.x=s>.5&&H.desk?.1+Math.sin(t*1.3+p.ph)*.05:0;
   if(A.scr){A.glow+=((mine&&s>.5?1:0)-A.glow)*(1-Math.pow(.002,dt));A.scr.emissiveIntensity=.55+A.glow*(.7+.3*Math.sin(t*6))}
   /* 말풍선: 이야기 대사 > 지금 하는 일 > 받는 사람 대답 > 혼잣말 */
