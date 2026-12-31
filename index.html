@@ -345,6 +345,8 @@ const pass=async(p,to,ms=520)=>{const x=p.x,y=p.y;let n=calm?ms:0;await run(d=>{
 const sheets=[];const paper=(x,y,c='')=>{const p={x,y,el:mkEl('obj sheet '+c,PAPER)};at(p.el,x,y);sheets.push(p);if(sheets.length>12)sheets.splice(0,sheets.length-12);return p};
 /* 360도 오피스(office3d.js)가 이 상태를 읽어 3D로 그린다. pace는 걷는 속도 배율 */
 const O3=window.JW_OFFICE={Q,me,sheets,pace:1};
+/* 3D에서는 캐릭터가 실제로 도착할 때까지 기다렸다가 말한다. a.to는 지금 찾아가는 상대 */
+const there=a=>O3.there?O3.there(a):0;
 const boss=t=>log.innerHTML='<b class="boss">대표</b> '+t,act=v=>me.el.classList.toggle('act',v);
 const OUT=[[36,11],[36,38],[42,38],[42,72.5]],BACK=[...OUT].reverse();
 /* 대표가 하는 일: 자료 건네기, 수정 지시, 보완 지시 */
@@ -352,13 +354,13 @@ const GIVE={a9:{log:'현장에서 모은 사례와 대상 분석 자료를 건�
 const FIX={a9:{ask:'초안 봐 주세요',q:'커리큘럼 초안이 올라왔습니다',btn:'수정 지시하기',log:'수정 지시: 설명은 줄이고 실습을 늘립니다',say:'실습을 더 늘려 주세요',job:'지시대로 실습을 늘려 다시 짭니다',mon:'수정 중',out:'커리큘럼 수정본'},
  a6:{ask:'초안 봐 주세요',q:'슬라이드 초안이 올라왔습니다',btn:'보완 지시하기',log:'보완 지시: 예시를 수강생 업무로 바꿉니다',say:'수강생 업무로 바꿔 주세요',log2:'직접 쓴 실무 자료를 건넵니다',say2:'제 실무 자료를 넣으세요',job:'받은 실무 자료로 예시를 바꿉니다',mon:'보완 중',out:'슬라이드 보완본'}};
 let busy=false,ok=null;
-const give=async(a,g)=>{boss(g.log);act(true);me.el.classList.add('out','carry');await walk(me,a.hx+8.5,a.hy,[...OUT,[a.hx+8.5,72.5]]);say(me,g.say);await wait(1300);me.el.classList.remove('carry');
- const p=paper(me.x+1,me.y);await pass(p,[a.x+2,a.y]);p.el.remove();a.el.classList.add('carry');await wait(500);say(me,'');a.el.classList.remove('carry');walk(me,50,11,[[a.hx+8.5,72.5],...BACK]).then(()=>{me.el.classList.remove('out');act(false)})};
-const review=async(a,f)=>{const m=a.desk.querySelector('b');a.el.classList.add('carry');await walk(a,50,37);a.el.classList.add('asking');say(a,f.ask,'ask');log.textContent=f.q;go.disabled=false;go.textContent=f.btn;
+const give=async(a,g)=>{boss(g.log);act(true);me.to=a;me.el.classList.add('out','carry');await walk(me,a.hx+8.5,a.hy,[...OUT,[a.hx+8.5,72.5]]);await there(me);say(me,g.say);await wait(1300);me.el.classList.remove('carry');
+ const p=paper(me.x+1,me.y);await pass(p,[a.x+2,a.y]);p.el.remove();a.el.classList.add('carry');await wait(500);say(me,'');me.to=null;a.el.classList.remove('carry');walk(me,50,11,[[a.hx+8.5,72.5],...BACK]).then(()=>{me.el.classList.remove('out');act(false)})};
+const review=async(a,f)=>{const m=a.desk.querySelector('b');a.to=me;a.el.classList.add('carry');await walk(a,50,37);await there(a);a.el.classList.add('asking');say(a,f.ask,'ask');log.textContent=f.q;go.disabled=false;go.textContent=f.btn;
  let left=4500,yes=false;ok=()=>yes=true;await run(d=>yes||(left-=d)<=0);ok=null;go.disabled=true;go.textContent='진행 중';a.el.classList.remove('asking','carry');say(a,'');act(true);
  const p=paper(51,33);await pass(p,[50,19]);p.el.classList.add('marked');boss(f.log);say(me,f.say);await wait(2300);
  if(f.say2){boss(f.log2);say(me,f.say2);const q=paper(56,17,'mine');await wait(700);await pass(q,[53,34]);await wait(900);q.el.remove()}
- await pass(p,[51,34]);p.el.remove();a.el.classList.add('carry','fixed');say(me,'');act(false);await walk(a,a.hx,a.hy);a.el.classList.remove('carry');
+ await pass(p,[51,34]);p.el.remove();a.el.classList.add('carry','fixed');say(me,'');act(false);a.to=null;await walk(a,a.hx,a.hy);a.el.classList.remove('carry');
  log.innerHTML=`<b>${a.nm}</b> ${f.job}`;m.textContent=f.mon;a.desk.className='obj desk2 now';a.el.classList.add('work');await wait(1600);a.el.classList.remove('work');m.textContent=f.out;a.desk.className='obj desk2 done'};
 async function start(){if(busy)return;busy=true;go.disabled=true;go.textContent='진행 중';Q.forEach(a=>{a.desk.className='obj desk2';a.el.classList.remove('fixed')});
  boss('의뢰를 읽고 수업 방향을 정합니다');say(me,'바로 쓸 결과물을 남기죠');wait(2300).then(()=>say(me,''));
@@ -369,8 +371,8 @@ async function start(){if(busy)return;busy=true;go.disabled=true;go.textContent=
   log.innerHTML=`<b>${a.nm}</b> ${a.job}`;m.textContent=f?a.out+' 초안':a.out||'전체 점검';a.desk.classList.add('now');a.el.classList.add('work');
   await wait(i?1400:500);a.el.classList.remove('work');a.desk.classList.remove('now');a.desk.classList.add('done');
   if(f)await review(a,f);
-  const n=Q[i+1];if(n){a.el.classList.add('carry');await walk(a,n.hx+(n.hx>85?-8.5:8.5),n.hy);say(a,(f?f.out:a.out)+' 받으세요');await wait(650);say(a,'');a.el.classList.remove('carry');walk(a,a.hx,a.hy).then(()=>a.busy=false)}
-  else{a.el.classList.add('carry');await walk(a,50,37);a.el.classList.remove('carry');act(true);const p=paper(51,33);await pass(p,[50,19]);boss('처음부터 끝까지 넘겨 보며 직접 고칩니다');say(me,'마지막은 제가 직접 봅니다');await wait(900);p.el.classList.add('marked');await wait(1900);p.el.remove();act(false);walk(a,a.hx,a.hy).then(()=>a.busy=false)}}
+  const n=Q[i+1];if(n){a.to=n;a.el.classList.add('carry');await walk(a,n.hx+(n.hx>85?-8.5:8.5),n.hy);await there(a);say(a,(f?f.out:a.out)+' 받으세요');await wait(O3.there?1100:650);say(a,'');a.to=null;a.el.classList.remove('carry');walk(a,a.hx,a.hy).then(()=>a.busy=false)}
+  else{a.to=me;a.el.classList.add('carry');await walk(a,50,37);await there(a);a.el.classList.remove('carry');act(true);const p=paper(51,33);await pass(p,[50,19]);boss('처음부터 끝까지 넘겨 보며 직접 고칩니다');say(me,'마지막은 제가 직접 봅니다');await wait(900);p.el.classList.add('marked');await wait(1900);p.el.remove();act(false);a.to=null;walk(a,a.hx,a.hy).then(()=>a.busy=false)}}
  say(me,'이제 강의하러 갑니다');boss('확인을 마치고 강의장으로 갑니다');go.disabled=false;go.textContent='다시 보기';busy=false}
 go.onclick=()=>ok?ok():(say(me,''),start());
 /* 차례가 아닌 직원도 제 일을 한다 */
