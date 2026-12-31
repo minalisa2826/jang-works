@@ -447,9 +447,10 @@ function esc(s){return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&
 function free(A,job){return !A.boss&&!A.a.to&&!(job&&job.nm===A.a.nm)&&!A.a.b}
 var nextChat=0,nextErrand=1500;
 function ambient(now,job){
-  if(now>nextChat){nextChat=now+520+Math.random()*420;
-    var c=actors.filter(function(A){return free(A,job)&&now>A.chatUntil&&now>A.reactUntil});
-    if(c.length){var A=c[Math.random()*c.length|0],L=CHAT[A.a.id]||[];if(L.length){A.chat=L[Math.random()*L.length|0];A.chatUntil=now+1900+Math.random()*700}}}
+  if(now>nextChat){nextChat=now+1500+Math.random()*700;
+    var talking=actors.filter(function(A){return now<A.chatUntil}).length;
+    var c=actors.filter(function(A){return free(A,job)&&!A.path.length&&!A.home.loop&&now>A.chatUntil+2500&&now>A.reactUntil});
+    if(talking<2&&c.length){var A=c[Math.random()*c.length|0],L=CHAT[A.a.id]||[];if(L.length){A.chat=L[Math.random()*L.length|0];A.chatUntil=now+2600}}}
   if(now>nextErrand){nextErrand=now+1300+Math.random()*900;
     var busy=actors.filter(function(A){return A.errand}).length;
     var c2=actors.filter(function(A){return free(A,job)&&!A.home.loop&&!A.errand&&!A.path.length&&A.goal===null});
@@ -510,9 +511,13 @@ function updateActor(A,t,dt,job,now){
   if(!txt&&mine)txt=job.job;
   if(!txt&&now<A.reactUntil){txt=A.react;cls='chat'}
   if(!txt&&now<A.chatUntil&&!boss){txt=A.chat;cls='chat'}
-  if(txt!==A.txt||cls!==A.cls){A.txt=txt;A.cls=cls;A.say.className='say'+(boss?' boss':'')+(cls?' '+cls:'')+(txt?' on':'');
-    A.say.innerHTML=txt?(boss||cls?'':'<b style="color:'+a.c+'">'+esc(a.nm)+' '+esc(a.rl)+'</b>')+esc(txt):''}
-  if(txt)place(A.say,A.pos[0],(p.hip.position.y+1.3)*p.scale,A.pos[1]);
+  if(moving&&!said)txt=''; /* 뛰는 동안에는 말풍선을 달고 다니지 않는다 */
+  if(txt!==A.txt||(txt&&cls!==A.cls)){A.txt=txt;
+    if(txt){A.cls=cls;A.say.className='say'+(boss?' boss':'')+(cls?' '+cls:'')+' on';
+      A.say.innerHTML=(boss||cls?'':'<b style="color:'+a.c+'">'+esc(a.nm)+' '+esc(a.rl)+'</b>')+esc(txt)}
+    else A.say.classList.remove('on')} /* 사라질 때는 글을 둔 채 흐려진다 */
+  /* 말풍선 높이는 고개 까딱임을 따라가지 않게 고정한다 */
+  if(txt)place(A.say,A.pos[0],(.44+((H.seatH||.5)-.44)*s+1.32)*p.scale,A.pos[1]);
 }
 var last=0,beat=0,loopId=0;
 function frame(now){loop(loopId,now)}
