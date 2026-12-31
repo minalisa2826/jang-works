@@ -58,8 +58,18 @@ async function google() {
   const headers={Authorization:'Bearer '+token,'Content-Type':'application/json'};
   const api='https://www.googleapis.com/webmasters/v3/sites/'+encodeURIComponent(site);
   const mapApi=api+'/sitemaps/'+encodeURIComponent(sitemap);
-  const check=await request(api,{headers});
+  let check=await request(api,{headers});
+  // One-time setup: list the existing URL-prefix property in this account.
+  // This is not ownership verification and does not grant any permissions.
+  if(check.status===404 && pushed && before==='1e1217e1e843ccc85357e0d4b7865d1ab9ad52cf' && attempt==='1') {
+    const add=await request(api,{headers,method:'PUT'});
+    if(!add.ok) throw new Error('Search Console site registration HTTP '+add.status);
+    check=await request(api,{headers});
+  }
   if(!check.ok) throw new Error('Search Console property access HTTP '+check.status);
+  const {permissionLevel}=await check.json();
+  if(!['siteFullUser','siteOwner','siteRestrictedUser'].includes(permissionLevel))
+    throw new Error('Search Console property permission pending');
   console.log('Search Console property access verified.');
   const current=await request(mapApi,{headers});
   if(!current.ok && current.status!==404) throw new Error('Sitemap read HTTP '+current.status);
@@ -67,7 +77,8 @@ async function google() {
   const info=missing?{}:await current.json();
   const last=Date.parse(info.lastSubmitted);
   const changedAt=Number(execFileSync('git',['log','-1','--format=%ct','--','sitemap.xml'],{encoding:'utf8'}))*1000;
-  if(missing || (!info.isPending && last<changedAt && Date.now()-last>86400000)) {
+  if((missing || (!info.isPending && last<changedAt && Date.now()-last>86400000))
+     && permissionLevel!=='siteRestrictedUser') {
     await verify('sitemap.xml');
     const result=await request(mapApi,{method:'PUT',headers});
     if(!result.ok) throw new Error('Sitemap submit HTTP '+result.status);
