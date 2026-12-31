@@ -514,10 +514,16 @@ function updateActor(A,t,dt,job,now){
     A.say.innerHTML=txt?(boss||cls?'':'<b style="color:'+a.c+'">'+esc(a.nm)+' '+esc(a.rl)+'</b>')+esc(txt):''}
   if(txt)place(A.say,A.pos[0],(p.hip.position.y+1.3)*p.scale,A.pos[1]);
 }
-var last=0;
-function frame(now){
-  if(!alive)return;requestAnimationFrame(frame);
+var last=0,beat=0,loopId=0;
+function frame(now){loop(loopId,now)}
+/* 그리기 고리가 어떤 이유로든 끊기면(탭이 얼었다 깨어나는 경우 등) 1초 안에 다시 건다 */
+setInterval(function(){if(alive&&!document.hidden&&performance.now()-beat>1200){var id=++loopId;requestAnimationFrame(function(n){loop(id,n)})}},1000);
+function loop(id,now){
+  if(!alive||id!==loopId)return;requestAnimationFrame(function(n){loop(id,n)});beat=performance.now();
   if(document.hidden||!fl.classList.contains('live')){last=0;actors.forEach(function(A){var ws=A.waiters;A.waiters=[];ws.forEach(function(f){f()})});return}
+  try{draw(now)}catch(e){console.error(e)}
+}
+function draw(now){
   var t=now/1000,dt=Math.min(.05,last?t-last:.016);last=t;
   if(!drag&&now-lastTouch>2500)view.tAz+=dt*.09;
   var k=1-Math.pow(.002,dt);view.az+=(view.tAz-view.az)*k;view.pol+=(view.tPol-view.pol)*k;
