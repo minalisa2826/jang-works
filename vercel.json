@@ -1,6 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
+    { "source": "/education-cases/index.html", "destination": "/education-cases/", "permanent": true },
+    { "source": "/education-cases", "destination": "/education-cases/", "permanent": true },
     { "source": "/index.html", "destination": "/", "permanent": true },
     { "source": "/ax-training/index.html", "destination": "/ax-training/", "permanent": true },
     { "source": "/ax-training", "destination": "/ax-training/", "permanent": true }

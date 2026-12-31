@@ -74,7 +74,7 @@ if(!window.jwInternalVisit && !/^(localhost|127\.0\.0\.1)$/.test(location.hostna
     <div class="cap" id="cap">
       <div class="now"><h2>강의 하나를<br>이렇게 연구합니다</h2><p>대구시청·고령군 고위 공무원 과정을 준비한 실제 기록입니다.</p></div>
       <div><h3>누가 듣는지<br>먼저 봅니다</h3><p>회당 열다섯 명의 고위 공무원. 도구 사용법보다 조직을 움직일 판단 기준에서 시작했습니다.</p></div>
-      <div><h3>근거를<br>찾습니다</h3><p>88%는 AI를 실험하지만 19%만 성과를 냅니다. 왜 배워야 하는지 조사 자료로 설명합니다.</p><small>출처: McKinsey, State of Organizations 2026</small></div>
+      <div><h3>근거를<br>찾습니다</h3><p>조직에서 한 가지 이상 업무에 AI를 정기적으로 쓴다는 응답은 2024년 78%에서 2025년 88%로 늘었습니다.</p><small><a href="https://www.mckinsey.com/~/media/mckinsey/business%20functions/quantumblack/our%20insights/the%20state%20of%20ai/the-state-of-ai-in-2025-vf.pdf#page=4" target="_blank" rel="noopener">맥킨지 2025 AI 조사 원문 ↗ (PDF)</a></small></div>
       <div><h3>하루의 순서를<br>짭니다</h3><p>개념에서 시작해 여섯째 시간에는 각자의 업무 문서를 만듭니다.</p></div>
       <div><h3>실습 자료를<br>따로 만듭니다</h3><p>기안문, 보고서, 답변서 서식과 가상 사업 자료까지 준비합니다.</p></div>
       <div><h3>그렇게 강의<br>하나가 됩니다</h3><p>다음 의뢰가 오면 처음부터 다시 시작합니다.</p></div>
@@ -111,11 +111,11 @@ if(!window.jwInternalVisit && !/^(localhost|127\.0\.0\.1)$/.test(location.hostna
     <div><dt>상명대학교</dt><dd>대기업 마케팅 직무특강</dd></div>
     <div><dt>서울시교육청 용산시립도서관</dt><dd>생성형 AI 리터러시 초빙특강</dd></div>
     <div><dt>아임웹</dt><dd>NET 세미나 마케팅 연사</dd></div>
-    <div><dt>서울50플러스 중장년사관학교</dt><dd>생성형 AI 영상 콘텐츠, 리터러시 교육</dd></div>
+    <div><dt>서울시50플러스 동부캠퍼스</dt><dd>생성형 AI 영상 제작과 생활 속 AI 활용</dd></div>
     <div><dt>하남시 행정복지센터</dt><dd>중장년·시니어 생성형 AI 교육</dd></div>
     <div><dt>서울·경기권 특성화고</dt><dd>AX 마케팅 체험 캠프</dd></div>
   </dl></details></div>
-  <a class="btn axgo" href="ax-training/">AX 교육설계 보기</a></div>
+  <aside class="axgo" aria-label="교육 사례와 과정"><a class="btn" href="ax-training/">AX 교육설계 보기</a><a class="case-link" href="/education-cases/">서울시50플러스 교육 사례 보기 →</a></aside></div>
 </section>
 
 
@@ -171,7 +171,7 @@ if(!window.jwInternalVisit && !/^(localhost|127\.0\.0\.1)$/.test(location.hostna
 희망 일정과 시간:</pre><button type="button" class="btn" data-copy="cpB">양식 복사하기</button></section>
   <p class="sr" id="askP" role="status"></p>
 </div></dialog>
-<footer class="wrap"><img src="assets/emblem.png" alt="장웍스 JANGWORKS 엠블럼" width="84" loading="lazy" decoding="async"><p class="sig"><b>장웍스</b><i> │ </i><span>AI · Automation · Growth</span></p><p class="ways"><a href="https://jangworks.notion.site/AI-AX-16-200-350aacdc077280d494c0d520ce939d1f" target="_blank" rel="noopener">포트폴리오 <span aria-hidden="true">↗</span></a><a href="https://blog.naver.com/jangworks" target="_blank" rel="noopener">블로그 <span aria-hidden="true">↗</span></a></p></footer>
+<footer class="wrap"><img src="assets/emblem.png" alt="장웍스 JANGWORKS 엠블럼" width="84" loading="lazy" decoding="async"><p class="sig"><b>장웍스</b><i> │ </i><span>AI · Automation · Growth</span></p><p class="ways"><a href="https://jangworks.notion.site/AI-AX-16-200-350aacdc077280d494c0d520ce939d1f" target="_blank" rel="noopener">포트폴리오 <span aria-hidden="true">↗</span></a><a href="https://blog.naver.com/jangworks" target="_blank" rel="noopener" aria-label="장웍스 네이버 블로그 (새 창)">블로그 <span aria-hidden="true">↗</span></a></p></footer>
 <script>
 const $=i=>document.getElementById(i);
 /* 화면에 들어오고 나가는 신호가 밀려 한꺼번에 오면 맨 마지막 것만 믿는다 */
@@ -207,7 +207,7 @@ addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#"]');if(!a||e
 {const box=(x,y,w,d,h,c,o={})=>`<div class="bx ${o.k||''}" data-s="${o.s??9}" data-o="${o.o||0}" style="left:${x}px;top:${y}px;z-index:${y*10-x};width:${w}px;height:${d}px;--h:${h}px;--c:${c}"><i class="t">${o.t||''}</i><i class="f">${o.f||''}</i><i class="w"></i></div>`;
 const plate=(x,y,c,s,inner)=>`<div class="plate" data-p="${s}" style="left:${x-320}px;top:${y-320}px"><i class="sh"></i>${box(0,0,640,640,26,c,{k:'base'})}<div class="on3">${inner}</div></div>`;
 const desks=Array.from({length:15},(_,i)=>{const x=52+i%5*112,y=120+(i/5|0)*160;return box(x,y,88,56,40,'#001941',{s:1,o:i/22})+`<u class="lap" data-s="1" data-o="${i/22}" style="left:${x+16}px;top:${y+26}px;z-index:${y*10-x+1}"></u>`}).join('');
-const bars=box(90,190,190,190,430,'#fff',{s:2,f:'<b>88%</b>'})+box(370,190,190,190,93,'#35b5dc',{s:2,o:.35,f:'<b>19%</b>'})+'<em style="left:90px;top:410px;width:190px">AI를<br>실험한다</em><em style="left:370px;top:410px;width:190px">성과를<br>낸다</em>';
+const bars=box(90,190,190,190,381,'#fff',{s:2,f:'<b>78%</b>'})+box(370,190,190,190,430,'#35b5dc',{s:2,o:.35,f:'<b>88%</b>'})+'<em style="left:90px;top:410px;width:190px">2024년</em><em style="left:370px;top:410px;width:190px">2025년</em>';
 const steps=['AI와<br>AX','리더의<br>역할','딥<br>리서치','도구<br>비교','공문서<br>작성','내 업무<br>적용'].map((t,i)=>box(26+i*98,150,98,330,46+i*50,['#17396f','#1c4681','#215795','#2670aa','#2d92c3','#35b5dc'][i],{s:3,o:i/11,t:`<b>${i+1}</b>${t}`})).join('');
 const docs=[['기안문','관련','목적','추진계획','행정사항'],['보고서','추진배경','추진경과','주요성과','향후계획'],['답변서','관련','회신 내용','향후계획']].map(([t,...l],i)=>`<div class="doc" data-s="4" data-o="${i/5}" style="left:${36+i*196}px;top:${130+i*20}px;--z:${70+i*70}px"><b>${t}</b>${l.map(x=>`<span>${x}</span><i></i>`).join('')}</div><i class="ds" data-s="4" data-o="${i/5}" style="left:${36+i*196}px;top:${130+i*20}px"></i>`).join('');
 const w=$('world');w.innerHTML=`<i class="ln" style="left:-160px;top:-500px;width:320px;height:40px"></i><i class="ln" style="left:460px;top:-160px;width:40px;height:320px"></i><i class="ln" style="left:-160px;top:460px;width:320px;height:40px"></i>`

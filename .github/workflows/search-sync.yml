@@ -5,6 +5,8 @@ on:
     paths:
       - index.html
       - ax-training/index.html
+      - education-cases/index.html
+      - education-cases/cases.css
       - sitemap.xml
       - robots.txt
       - favicon.ico

@@ -5,7 +5,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { syncNaver } from './naver-sync.mjs';
 const site = 'https://jang-works.vercel.app/';
 const sitemap = site + 'sitemap.xml';
-const paths = ['index.html','ax-training/index.html'];
+const paths = ['index.html','ax-training/index.html','education-cases/index.html'];
 const pages = paths.map(path => site + path.replace('index.html',''));
 const key = '24961b29af060e5746f2692eaa01aad3';
 const event=process.env.GITHUB_EVENT_NAME;
@@ -56,7 +56,7 @@ async function naver() {
   const rules=readFileSync('robots.txt','utf8').replace(/#.*$/gm,'').trim();
   if(!/^User-agent:\s*\*\s+Allow:\s*\/\s+Sitemap:\s*https:\/\/jang-works\.vercel\.app\/sitemap\.xml$/i.test(rules))
     throw new Error('Changed robots policy: review Naver crawler access');
-  console.log('Naver checks passed: ownership file, IndexNow key, robots, sitemap, home and AX canonicals.');
+  console.log('Naver checks passed: ownership file, IndexNow key, robots, sitemap, home, AX and education case canonicals.');
   await syncNaver({request,paths,pages,key});
 }
 

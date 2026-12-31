@@ -94,6 +94,8 @@ jangworksbiz@gmail.com으로 기업명, 대상 인원, 대상 직무, 희망 교
 
 ## 링크
 
+- [서울시50플러스 중장년 AI 교육 사례](https://jang-works.vercel.app/education-cases/): 장민아 강사의 기초와 영상 제작 강좌, 과정별 강좌 안내 원문, 실습 예시와 강사 소개
+
 - [기업교육 의뢰](https://jang-works.vercel.app/#contact)
 - [AX 기업교육 6차시 실습 예시](https://jang-works.vercel.app/ax-training/#plan)
 
