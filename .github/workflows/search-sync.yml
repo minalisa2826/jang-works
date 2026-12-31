@@ -7,6 +7,10 @@ on:
       - ax-training/index.html
       - sitemap.xml
       - robots.txt
+      - 'naver*.html'
+      - '24961b29af060e5746f2692eaa01aad3.txt'
+      - .github/naver-sync.mjs
+      - .github/naver-sync.test.mjs
       - .github/workflows/search-sync.yml
       - .github/search-sync.mjs
   schedule:
@@ -22,6 +26,9 @@ concurrency:
 jobs:
   naver:
     if: github.repository == 'minalisa2826/jang-works' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
@@ -29,9 +36,11 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Test recovery and duplicate prevention offline
+        run: node --test .github/naver-sync.test.mjs
       - name: Check deployment and notify Naver only about changed pages
         env:
-          BEFORE: ${{ github.event.before }}
+          ACTIONS_READ_TOKEN: ${{ github.token }}
         run: node .github/search-sync.mjs naver
   google:
     if: github.repository == 'minalisa2826/jang-works' && github.ref == 'refs/heads/main'

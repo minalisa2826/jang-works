@@ -2,14 +2,13 @@
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
+import { syncNaver } from './naver-sync.mjs';
 const site = 'https://jang-works.vercel.app/';
 const sitemap = site + 'sitemap.xml';
 const paths = ['index.html','ax-training/index.html'];
 const pages = paths.map(path => site + path.replace('index.html',''));
 const key = '24961b29af060e5746f2692eaa01aad3';
-const { GITHUB_EVENT_NAME:event, BEFORE:before, GITHUB_RUN_ATTEMPT:attempt } = process.env;
-const pushed = event === 'push' && /^[0-9a-f]{40}$/.test(before) && !/^0+$/.test(before);
-const changes = new Set(pushed ? execFileSync('git',['diff','--name-only',before,'HEAD'],{encoding:'utf8'}).split('\n') : []);
+const event=process.env.GITHUB_EVENT_NAME;
 const normalize = str => str.replaceAll('\r\n','\n');
 
 async function request(url,opts={}) {
@@ -22,7 +21,7 @@ async function verify(path) {
     try {
       const r = await request(url);
       if (r.ok && normalize(await r.text())===expected) {
-        if(path.endsWith('.html') && (/noindex/i.test(r.headers.get('x-robots-tag')||'') ||
+        if(paths.includes(path) && (/noindex/i.test(r.headers.get('x-robots-tag')||'') ||
            /<meta[^>]+name=["'](?:robots|googlebot|yeti)["'][^>]*noindex/i.test(expected) ||
            !expected.includes('rel="canonical" href="'+url.split('?')[0]+'"'))) break;
         if(path==='sitemap.xml' && !pages.every(p=>expected.includes('<loc>'+p+'</loc>'))) break;
@@ -37,17 +36,15 @@ async function verify(path) {
 }
 
 async function naver() {
-  await Promise.all([...paths,'robots.txt','sitemap.xml',key+'.txt'].map(verify));
+  const proof='naver624c8d91fb6777ea182586284459fb56.html';
+  await Promise.all([...paths,'robots.txt','sitemap.xml',key+'.txt',proof].map(verify));
+  if(readFileSync(proof,'utf8').trim()!=='naver-site-verification: '+proof) throw new Error('Naver ownership file mismatch');
   if(readFileSync(key+'.txt','utf8').trim()!==key) throw new Error('IndexNow verification mismatch');
-  console.log('Public site and IndexNow verification passed.');
-  const urlList = pages.filter((_,i)=>changes.has(paths[i]));
-  if(!urlList.length || attempt!=='1') return console.log('No new page notification needed.');
-  const r = await request('https://searchadvisor.naver.com/indexnow',{
-    method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},
-    body:JSON.stringify({host:new URL(site).host,key,urlList})
-  });
-  console.log('Naver IndexNow HTTP',r.status,'page count',urlList.length);
-  if(![200,202].includes(r.status)) throw new Error('Naver update not accepted');
+  const rules=readFileSync('robots.txt','utf8').replace(/#.*$/gm,'').trim();
+  if(!/^User-agent:\s*\*\s+Allow:\s*\/\s+Sitemap:\s*https:\/\/jang-works\.vercel\.app\/sitemap\.xml$/i.test(rules))
+    throw new Error('Changed robots policy: review Naver crawler access');
+  console.log('Naver checks passed: ownership file, IndexNow key, robots, sitemap, home and AX canonicals.');
+  await syncNaver({request,paths,pages,key});
 }
 
 async function google() {
