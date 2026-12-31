@@ -38,6 +38,19 @@ async function verify(path) {
 async function naver() {
   const proof='naver624c8d91fb6777ea182586284459fb56.html';
   await Promise.all([...paths,'robots.txt','sitemap.xml',key+'.txt',proof].map(verify));
+  // Monitor the two issues previously reported by Search Advisor.
+  const icon=await request(site+'favicon.ico?jw_check=1');
+  if(!icon.ok || !icon.headers.get('content-type')?.startsWith('image/') ||
+     !Buffer.from(await icon.arrayBuffer()).equals(readFileSync('favicon.ico')))
+    throw new Error('Naver check: favicon unavailable or outdated');
+  for(const path of paths) {
+    const images=readFileSync(path,'utf8').match(/<img\b[^>]*>/gi) || [];
+    if(!images.length || images.some(tag=>!(/\salt\s*=\s*(["'])(.*?)\1/i.exec(tag)?.[2].trim()) &&
+        !/\s(?:aria-hidden=["']true["']|role=["'](?:none|presentation)["'])/i.test(tag)))
+      throw new Error('Naver check: review image descriptions in '+path);
+    console.log('Image descriptions checked',path,images.length);
+  }
+  console.log('Live favicon verified',icon.status);
   if(readFileSync(proof,'utf8').trim()!=='naver-site-verification: '+proof) throw new Error('Naver ownership file mismatch');
   if(readFileSync(key+'.txt','utf8').trim()!==key) throw new Error('IndexNow verification mismatch');
   const rules=readFileSync('robots.txt','utf8').replace(/#.*$/gm,'').trim();

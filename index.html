@@ -84,8 +84,8 @@ if(!window.jwInternalVisit && !/^(localhost|127\.0\.0\.1)$/.test(location.hostna
 
 <section class="field" id="field">
   <div class="frames">
-    <div class="row"><img src="assets/class-6.jpg" alt="공문 작성 실습을 설명하는 강의실" style="--w:4.3" loading="lazy" decoding="async"><img src="assets/solo-net.jpg" alt="NET 세미나 무대 앞에 선 장민아 강사" style="--w:3.7" loading="lazy" decoding="async"><img src="assets/class-5.jpg" alt="각자 화면으로 결과물을 만드는 수강생들" style="--w:3" loading="lazy" decoding="async"></div>
-    <div class="row"><img src="assets/class-1.jpg" alt="노트북으로 실습하며 강의를 듣는 수강생들" style="--w:3.4" loading="lazy" decoding="async"><img src="assets/live-zoom.jpg" alt="강의실과 온라인 참여자에게 동시에 강의하는 장민아 강사" style="--w:5;object-position:0 50%" loading="lazy" decoding="async"><img src="assets/class-2.jpg" alt="업무 자동화 중심 실무과정 안내 배너" style="--w:1.7" loading="lazy" decoding="async"><img src="assets/solo-ax.jpg" alt="ChatGPT 업무 자동화 AX 전환교육을 진행하는 장민아 강사" style="--w:3.9" loading="lazy" decoding="async"></div>
+    <div class="row"><img alt="공문 작성 실습을 설명하는 강의실" src="assets/class-6.jpg" width="1150" height="654" style="--w:4.3" loading="lazy" decoding="async"><img alt="NET 세미나 무대 앞에 선 장민아 강사" src="assets/solo-net.jpg" width="1150" height="798" style="--w:3.7" loading="lazy" decoding="async"><img alt="각자 화면으로 결과물을 만드는 수강생들" src="assets/class-5.jpg" width="812" height="672" style="--w:3" loading="lazy" decoding="async"></div>
+    <div class="row"><img alt="노트북으로 실습하며 강의를 듣는 수강생들" src="assets/class-1.jpg" width="1150" height="692" style="--w:3.4" loading="lazy" decoding="async"><img alt="강의실과 온라인 참여자에게 동시에 강의하는 장민아 강사" src="assets/live-zoom.jpg" width="1200" height="645" style="--w:5;object-position:0 50%" loading="lazy" decoding="async"><img alt="업무 자동화 중심 실무과정 안내 배너" src="assets/class-2.jpg" width="620" height="829" style="--w:1.7" loading="lazy" decoding="async"><img alt="ChatGPT 업무 자동화 AX 전환교육을 진행하는 장민아 강사" src="assets/solo-ax.jpg" width="1150" height="684" style="--w:3.9" loading="lazy" decoding="async"></div>
   </div>
   <div class="wrap cols"><h2>누적 교육<br>200회 이상</h2>
   <div><dl class="ref">
@@ -376,7 +376,23 @@ if(!calm)setInterval(()=>{if(!live||moving&&open<=0)return;const r=Q.filter(a=>!
 let first=true;see(e=>{live=e.isIntersecting;fl.classList.toggle('live',live);kick();if(e.intersectionRatio>.14&&first&&!calm){first=false;start()}},{threshold:[0,.15]}).observe(fl)}
 /* 휴대폰: 강의 사진 두 줄과 교육기관 한 줄이 옆으로 돈다. 손으로 밀면 그만큼 움직인다 */
 {const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,phone=matchMedia('(max-width:599px)'),wide=matchMedia('(min-width:600px)');
-const belt=(el,speed,direction,mq=phone,cls='dup')=>{[...el.children].forEach(k=>{const c=k.cloneNode(true);c.classList.add(cls);c.setAttribute('aria-hidden','true');el.append(c)});
+/* 사진은 원본 한 장만 문서에 두고 무한 스크롤의 반복 부분은 장식용 배경으로 표시한다. */
+const repeatPhoto=img=>{
+  const tile=document.createElement('span');
+  tile.className='repeat-photo';
+  tile.style.backgroundImage='url("'+img.src+'")';
+  tile.style.backgroundPosition=img.style.objectPosition||'center';
+  tile.style.setProperty('--a',getComputedStyle(img).getPropertyValue('--a')||String(img.width/img.height));
+  return tile;
+};
+const repeatItem=item=>{
+  if(item.matches('img'))return repeatPhoto(item);
+  if(!item.matches('.row'))return item.cloneNode(true);
+  const row=item.cloneNode(false);
+  row.append(...Array.from(item.children,repeatPhoto));
+  return row;
+};
+const belt=(el,speed,direction,mq=phone,cls='dup')=>{[...el.children].forEach(k=>{const c=repeatItem(k);c.classList.add(cls);c.setAttribute('aria-hidden','true');el.append(c)});
  let an=null,half=1,dur=1,seen=false,held=null,over=false;const go=()=>an&&(seen&&held===null&&!over?an.play():an.pause());
  const set=()=>{an?.cancel();an=null;if(!mq.matches||calm)return;half=el.offsetWidth/2;dur=half/speed*1000;an=el.animate([{transform:'none'},{transform:'translateX(-50%)'}],{duration:dur,iterations:Infinity,direction});go()};
  set();mq.addEventListener('change',set);
