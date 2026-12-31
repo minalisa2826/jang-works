@@ -22,7 +22,7 @@ async function verify(path) {
     try {
       const r = await request(url);
       if (r.ok && normalize(await r.text())===expected) {
-        if(paths.includes(path) && (/noindex/i.test(r.headers.get('x-robots-tag')||'') ||
+        if(path.endsWith('.html') && (/noindex/i.test(r.headers.get('x-robots-tag')||'') ||
            /<meta[^>]+name=["'](?:robots|googlebot|yeti)["'][^>]*noindex/i.test(expected) ||
            !expected.includes('rel="canonical" href="'+url.split('?')[0]+'"'))) break;
         if(path==='sitemap.xml' && !pages.every(p=>expected.includes('<loc>'+p+'</loc>'))) break;
@@ -56,21 +56,11 @@ async function google() {
   const headers={Authorization:'Bearer '+token,'Content-Type':'application/json'};
   const api='https://www.googleapis.com/webmasters/v3/sites/'+encodeURIComponent(site);
   const mapApi=api+'/sitemaps/'+encodeURIComponent(sitemap);
-  const smoke=pushed && attempt==='1' && before==='8f5114f2f51c56c9ac3de3370da3d8b4b5b76dc4';
-  let permissionLevel;
-  for(let i=0;i<6;i++) {
-    const check=await request(api,{headers});
-    if(!check.ok) throw new Error('Search Console property access HTTP '+check.status);
-    permissionLevel=(await check.json()).permissionLevel;
-    if(!smoke || permissionLevel==='siteOwner') break;
-    await delay(5000);
-  }
+  const check=await request(api,{headers});
+  if(!check.ok) throw new Error('Search Console property access HTTP '+check.status);
+  const {permissionLevel}=await check.json();
   console.log('Google site permission',permissionLevel);
-  if(smoke && permissionLevel!=='siteOwner') throw new Error('Owner status not confirmed');
-  if(permissionLevel==='siteUnverifiedUser') {
-    console.log('::warning::Search Console permission pending. No URL inspection or sitemap submission performed.');
-    return;
-  }
+  if(permissionLevel==='siteUnverifiedUser') throw new Error('Search Console ownership verification lost');
   if(!['siteFullUser','siteOwner','siteRestrictedUser'].includes(permissionLevel))
     throw new Error('Unknown Search Console permission');
   console.log('Search Console property access verified.');
@@ -80,7 +70,7 @@ async function google() {
   const info=missing?{}:await current.json();
   const last=Date.parse(info.lastSubmitted);
   const changedAt=Number(execFileSync('git',['log','-1','--format=%ct','--','sitemap.xml'],{encoding:'utf8'}))*1000;
-  if((smoke || missing || (!info.isPending && last<changedAt && Date.now()-last>86400000))
+  if((missing || (!info.isPending && last<changedAt && Date.now()-last>86400000))
      && permissionLevel!=='siteRestrictedUser') {
     await verify('sitemap.xml');
     const result=await request(mapApi,{method:'PUT',headers});
@@ -98,38 +88,14 @@ async function google() {
     if(!response.ok) throw new Error('URL inspection HTTP '+response.status);
     const status=(await response.json()).inspectionResult?.indexStatusResult;
     if(!status) throw new Error('Missing URL inspection data');
+    const coverage=(status.coverageState||'').replace(/[^가-힣a-zA-Z0-9 ,()._-]/gu,'').slice(0,90);
     console.log('Inspection complete',inspectionUrl,'indexed:',status.verdict==='PASS',
       'official canonical:',status.googleCanonical===inspectionUrl);
+    console.log('Index details',status.verdict,coverage,'canonical available:',!!status.googleCanonical,
+      'fetch:',status.pageFetchState,'indexing:',status.indexingState);
   }
-}
-async function confirmSite() {
-  const credential=process.env.VERIFY_ONLY;
-  if(!credential || site!=='https://jang-works.vercel.app/') throw new Error('Missing approval target');
-  const siteRecord={type:'SITE',identifier:site};
-  const post=async (path,data)=> {
-    const r=await request('https://www.googleapis.com/siteVerification/v1/'+path,{
-      method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+credential},
-      body:JSON.stringify(data)
-    });
-    if(!r.ok) throw new Error('Site verification HTTP '+r.status);
-    return r.json();
-  };
-  const result=await post('token',{site:siteRecord,verificationMethod:'FILE'});
-  const fname=result.token;
-  if(!/^google[0-9a-f]{16}\.html$/.test(fname)) throw new Error('Unexpected confirmation file format');
-  if(!process.env.CONFIRM_FILE) {
-    console.log('Public HTML filename:',fname);
-    return;
-  }
-  if(fname!==process.env.CONFIRM_FILE || readFileSync(fname,'utf8').trim()!=='google-site-verification: '+fname)
-    throw new Error('Confirmation mismatch');
-  await verify(fname);
-  const record=await post('webResource?verificationMethod=FILE',{site:siteRecord});
-  if(record.site?.identifier!==site || record.site.type!=='SITE') throw new Error('Unexpected site');
-  console.log('Verified URL prefix',site);
 }
 const mode=process.argv[2];
-if(mode==='confirm-site') await confirmSite();
-else if(mode==='naver') await naver();
+if(mode==='naver') await naver();
 else if(mode==='google') await google();
 else throw new Error('Choose naver or google');
