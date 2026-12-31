@@ -296,11 +296,9 @@ function makePerson(o){
   if(st==='curly'){for(var i=0;i<8;i++){var a=i*.785;sph(.17,hair,Math.sin(a)*.3,.26+((i%2)*.06),Math.cos(a)*.26-.08,head)}sph(.2,hair,0,.4,-.05,head)}
   if(st==='spiky'){for(var j=0;j<5;j++){var s=cyl(0,.1,.22,hair,(j-2)*.13,.42-Math.abs(j-2)*.04,-.02,head,8);s.rotation.z=-(j-2)*.28}}
   if(st==='beret'){var be=sph(.36,M(o.shirt),.04,.3,-.04,head);be.scale.set(1.15,.42,1.1);sph(.04,M(o.shirt),.04,.46,-.04,head)}
-  if(st==='wavy'){ /* 대표: 옆가르마에 끝이 살짝 뻗는 검은 웨이브 단발 */
+  if(st==='wavy'){ /* 대표: 앞머리 없이 이마를 드러낸, 끝이 살짝 뻗는 검은 웨이브 단발 */
     var bk=sph(.46,hair,0,-.06,-.08,head);bk.scale.set(1.06,.98,.84);
     [-1,1].forEach(function(sx){sph(.19,hair,sx*.36,-.08,.02,head);sph(.165,hair,sx*.4,-.27,.0,head);sph(.12,hair,sx*.46,-.4,.03,head)});
-    var fr=sph(.22,hair,-.15,.27,.25,head);fr.scale.set(1.25,.5,.7);fr.rotation.z=.35;
-    var fr2=sph(.16,hair,.2,.3,.24,head);fr2.scale.set(1,.45,.7);fr2.rotation.z=-.4;
     var lip=sph(.035,M(0xD9706E),0,-.14,.375,head);lip.scale.set(1.5,.6,.5);lip.castShadow=false;
   }
   if(o.glasses){[-1,1].forEach(function(sx){add(new THREE.Mesh(new THREE.TorusGeometry(.095,.018,8,18),dark),sx*.145,.01,.385,head,false)});box(.1,.02,.02,dark,0,.01,.4,head,false)}
